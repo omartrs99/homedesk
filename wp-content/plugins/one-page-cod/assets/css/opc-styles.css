@@ -777,7 +777,7 @@ select.opc-input {
     gap: 10px;
     text-decoration: none !important;
     color: #318b82;
-    font-size: 1.1rem;
+    font-size: 1rem;
     font-weight: 600;
     line-height: 1.4;
     transition: color 0.2s ease;
@@ -803,7 +803,7 @@ select.opc-input {
 
 .team-offer__text .text-big {
     display: block;
-    font-size: 1.3rem;
+    font-size: 1.1rem;
     font-weight: 700;
     color: #318b82;
     margin-bottom: 0px;
