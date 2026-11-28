@@ -485,7 +485,8 @@ add_filter( 'woocommerce_product_tabs', function( $tabs ) {
 
 // Badge de réduction dynamique sur les pages produit
 add_filter( 'woocommerce_get_price_html', function( $price_html, $product ) {
-    if ( ! is_product() || ! $product->is_on_sale() ) {
+    // Pages produit + accueil (même formulaire de commande que la fiche du produit principal)
+    if ( ! ( is_product() || 'accueil' === homedesk_cv_page() ) || ! $product->is_on_sale() ) {
         return $price_html;
     }
     $regular = (float) $product->get_regular_price();
@@ -544,7 +545,7 @@ add_filter( 'render_block', function ( $content, $block ) {
 }, 10, 2 );
 
 add_action( 'wp_head', function () {
-	if ( ! is_front_page() || homedesk_is_landing() ) return; // la landing précharge sa propre image hero
+	if ( ! is_front_page() || homedesk_is_standalone() ) return; // la landing / l'accueil préchargent leur propre image hero
 	$lcp_url = get_transient( 'homedesk_lcp_url_v2' );
 	if ( $lcp_url ) {
 		echo '<link rel="preload" as="image" fetchpriority="high" href="' . esc_url( $lcp_url ) . '">' . "\n";
@@ -957,7 +958,12 @@ function homedesk_is_landing() {
 
 /** Page avec formulaire de commande : fiche produit ou landing (tracking Pixel + abandons). */
 function homedesk_is_order_page() {
-	return ( function_exists( 'is_product' ) && is_product() ) || homedesk_is_landing();
+	return ( function_exists( 'is_product' ) && is_product() ) || homedesk_is_landing() || 'accueil' === homedesk_cv_page();
+}
+
+/** Page autonome (landing ou page au design convert) : son propre <head>, header et footer, sans le CSS / JS d'OceanWP. */
+function homedesk_is_standalone() {
+	return homedesk_is_landing() || '' !== homedesk_cv_page();
 }
 
 /**
@@ -1121,26 +1127,36 @@ add_action( 'wp_enqueue_scripts', function () {
  * le lazy-load d'images, l'admin bar et WhatsApp (qlwapp-*). Les dépendances restent chargées par WordPress.
  */
 function homedesk_landing_dequeue_styles() {
-	if ( ! homedesk_is_landing() ) {
+	if ( ! homedesk_is_standalone() ) {
 		return;
 	}
 	global $wp_styles, $wp_scripts;
-	$keep_styles = array( 'homedesk-landing', 'homedesk-landing-audience', 'opc-styles', 'admin-bar', 'dashicons' );
+	$keep_styles = array( 'homedesk-landing', 'homedesk-landing-audience', 'homedesk-cv-common', 'homedesk-cv', 'homedesk-cv-pages', 'opc-styles', 'admin-bar', 'dashicons' );
+	// Formulaire Contact Form 7 (+ reCAPTCHA) : gardé sur les pages qui l'affichent
+	$keep_prefix = array( 'qlwapp', 'contact-form-7', 'wpcf7', 'swv', 'google-recaptcha', 'advanced-google-recaptcha', 'agr' );
+	$kept        = function ( $handle ) use ( $keep_prefix ) {
+		foreach ( $keep_prefix as $prefix ) {
+			if ( 0 === strpos( $handle, $prefix ) ) {
+				return true;
+			}
+		}
+		return false;
+	};
 	foreach ( (array) $wp_styles->queue as $handle ) {
-		if ( ! in_array( $handle, $keep_styles, true ) && 0 !== strpos( $handle, 'qlwapp' ) ) {
+		if ( ! in_array( $handle, $keep_styles, true ) && ! $kept( $handle ) ) {
 			wp_dequeue_style( $handle );
 		}
 	}
-	$keep_scripts = array( 'homedesk-landing', 'opc-scripts', 'opc-leads', 'hd-pixel-events', 'wc-order-attribution', 'eio-lazy-load', 'admin-bar' );
+	$keep_scripts = array( 'homedesk-landing', 'homedesk-cv', 'opc-scripts', 'opc-leads', 'hd-pixel-events', 'wc-order-attribution', 'eio-lazy-load', 'admin-bar' );
 	foreach ( (array) $wp_scripts->queue as $handle ) {
-		if ( ! in_array( $handle, $keep_scripts, true ) && 0 !== strpos( $handle, 'qlwapp' ) ) {
+		if ( ! in_array( $handle, $keep_scripts, true ) && ! $kept( $handle ) ) {
 			wp_dequeue_script( $handle );
 		}
 	}
 }
 // CSS inline du thème (Customizer OceanWP + CSS additionnel) : inutile et en conflit sur la landing
 add_action( 'wp', function () {
-	if ( ! homedesk_is_landing() ) {
+	if ( ! homedesk_is_standalone() ) {
 		return;
 	}
 	remove_action( 'wp_head', array( 'OCEANWP_Theme_Class', 'custom_css' ), 999 );
@@ -1152,7 +1168,7 @@ add_action( 'wp', function () {
 } );
 // Blocs du thème injectés en bas de page (aperçu rapide, mini-panier, panneau latéral) : inutiles sur la landing
 add_action( 'wp_footer', function () {
-	if ( ! homedesk_is_landing() ) {
+	if ( ! homedesk_is_standalone() ) {
 		return;
 	}
 	global $wp_filter;
@@ -1175,7 +1191,7 @@ add_action( 'wp_print_footer_scripts', 'homedesk_landing_dequeue_styles', 1 );  
 
 // Abandons du formulaire (plugin one-page-cod) : aussi sur les landings
 add_filter( 'opc_is_order_page', function ( $is ) {
-	return $is || homedesk_is_landing();
+	return $is || homedesk_is_landing() || 'accueil' === homedesk_cv_page();
 } );
 
 // La version sans sac s'appelle « HomeDesk Solo » (libellé affiché sur la commande)
@@ -1214,17 +1230,15 @@ function homedesk_footer_links() {
 	/*if ( $product_id ) {
 		$links[] = array( get_permalink( $product_id ), 'Fiche produit' );
 	}*/
-	$links[] = array( home_url( '/notre-histoire/' ), 'Notre histoire' );
-	$links[] = array( home_url( '/contactez-nous/' ), 'Contact et offre entreprise' );
-	$links[] = array( home_url( '/' . HOMEDESK_RETOURS_SLUG . '/' ), 'Retours et remboursement' );
-	$privacy = get_privacy_policy_url();
-	$links[] = array( $privacy ? $privacy : home_url( '/politique-de-confidentialite/' ), 'Confidentialité' );
+	$links[] = array( home_url( '/notre-histoire/' ), 'Notre histoire', 'histoire' );
+	$links[] = array( home_url( '/' . HOMEDESK_ENTREPRISE_SLUG . '/' ), 'Offre entreprise', 'entreprise' );
+	$links[] = array( home_url( '/contactez-nous/' ), 'Contact', 'contact' );
 	return $links;
 }
 
 /** Les pages internes utilisent le header / footer léger (tout le front sauf la landing). */
 function homedesk_use_light_chrome() {
-	return ! is_admin() && ! homedesk_is_landing();
+	return ! is_admin() && ! homedesk_is_standalone();
 }
 
 add_action( 'wp', function () {
@@ -1243,13 +1257,12 @@ add_action( 'wp_enqueue_scripts', function () {
 	if ( ! homedesk_use_light_chrome() ) {
 		return;
 	}
-	$path = get_template_directory() . '/assets/css/site-chrome.css';
-	wp_enqueue_style( 'homedesk-site-chrome', get_template_directory_uri() . '/assets/css/site-chrome.css', array(), filemtime( $path ) );
-	// Polices de la charte (les deux family= dans une seule URL : enqueue impossible, WordPress les fusionne)
-	add_action( 'wp_head', function () {
-		echo '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Poppins:wght@400;500;600&display=swap">' . "
-";
-	}, 6 );
+	// Même header / footer / typo que les pages convert : assets/convert/convert/site.css (polices locales incluses)
+	$cv   = homedesk_cv_url();
+	$path = get_template_directory() . '/assets/convert/';
+	wp_enqueue_style( 'homedesk-site', $cv . 'convert/site.css', array(), filemtime( $path . 'convert/site.css' ) );
+	wp_enqueue_script( 'homedesk-cv', $cv . 'convert/convert.js', array(), filemtime( $path . 'convert/convert.js' ), true );
+	wp_add_inline_script( 'homedesk-cv', 'window.HD_WP = 1; document.documentElement.className += " js";', 'before' );
 
 	$dir = get_template_directory();
 	$uri = get_template_directory_uri();
@@ -1312,34 +1325,20 @@ add_filter( 'ocean_display_page_header', function ( $display ) {
 } );
 
 function homedesk_light_header() {
-	$current = untrailingslashit( strtok( home_url( add_query_arg( array() ) ), '?' ) );
-	$nav = array(
-		array( home_url( '/' ), 'Le produit' ),
-		array( home_url( '/notre-histoire/' ), 'Notre histoire' ),
-		array( home_url( '/contactez-nous/' ), 'Contact' ),
-	);
-	?>
-	<div class="hd-chrome-topbar"><?php echo homedesk_topbar_content(); // phpcs:ignore -- HTML statique ?></div>
-	<header class="hd-chrome-header">
-		<div class="hd-chrome-header__inner">
-			<a class="hd-chrome-header__logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="HomeDesk, accueil">
-				<img src="<?php echo esc_url( get_template_directory_uri() . '/assets/landing/img/logo.webp' ); ?>" alt="HomeDesk" width="160" height="22">
-			</a>
-			<nav class="hd-chrome-nav" aria-label="Menu principal">
-				<?php foreach ( $nav as $item ) : ?>
-					<a href="<?php echo esc_url( $item[0] ); ?>"<?php echo untrailingslashit( $item[0] ) === $current ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $item[1] ); ?></a>
-				<?php endforeach; ?>
-			</nav>
-			<a class="hd-chrome-header__cta" href="<?php echo esc_url( home_url( '/#commander' ) ); ?>">Commander</a>
-		</div>
-	</header>
-	<?php
+	get_template_part( 'templates/convert/chrome-top', null, array( 'order' => false ) );
 }
 
-/** Contenu de la barre d'annonce en haut des pages (landings et pages internes) : icône garantie + texte. */
+/**
+ * Barre d'annonce des landings /lp/ : messages du réglage « Barre supérieure > Contenu » (homedesk_cv_announcements),
+ * séparés par « · ». Vide → '' et la landing n'affiche pas la barre.
+ */
 function homedesk_topbar_content() {
+	$items = homedesk_cv_announcements();
+	if ( ! $items ) {
+		return '';
+	}
 	return '<svg class="topbar-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-		. 'Testez-le 3 jours, satisfait ou remboursé';
+		. implode( ' · ', $items );
 }
 
 /** Coordonnées HomeDesk (pages Contact, Retours, footers). */
@@ -1377,17 +1376,312 @@ function homedesk_footer_contact( $class ) {
 }
 
 function homedesk_light_footer() {
-	?>
-	<footer class="hd-chrome-footer">
-		<ul class="hd-chrome-footer__links">
-			<?php foreach ( homedesk_footer_links() as $link ) : ?>
-				<li><a href="<?php echo esc_url( $link[0] ); ?>"><?php echo esc_html( $link[1] ); ?></a></li>
-			<?php endforeach; ?>
-		</ul>
-		<?php homedesk_footer_contact( 'hd-chrome-footer' ); ?>
-		<p>Copyright © <?php echo esc_html( gmdate( 'Y' ) ); ?> · HomeDesk · Fabriqué en Tunisie</p>
-	</footer>
-	<?php
+	get_template_part( 'templates/convert/chrome-footer', null, array( 'page' => '' ) );
+}
+
+// =============================================================================
+// PAGES AU DESIGN « CONVERT » — accueil, fiche produit, histoire, contact, offre entreprise, retours, politique
+// =============================================================================
+// Même design que product-page/lp-convert-c.html et ses pages annexes. Gabarit commun : templates/convert/page.php
+// (barre d'annonce, header pilule, footer), contenu : templates/convert/{page}.php, assets : assets/convert/
+// (copie de product-page/ : shared/, convert/, assets/, v1-3d/scene.js — chemins relatifs conservés).
+// Les formulaires restent ceux du site : one-page-cod (accueil, fiche produit) et Contact Form 7 (contact).
+
+define( 'HOMEDESK_ENTREPRISE_SLUG', 'offre-entreprise' );
+
+/** Modèles de page → contenu convert. */
+function homedesk_cv_templates() {
+	return array(
+		'templates/accueil-homedesk.php' => 'accueil',
+		'templates/page-histoire.php'    => 'histoire',
+		'templates/page-contact.php'     => 'contact',
+		'templates/page-entreprise.php'  => 'entreprise',
+		'templates/page-retours.php'     => 'retours',
+		'templates/page-legal.php'       => 'politique',
+	);
+}
+
+/** Fiche du produit principal (modèle « stacked ») : affichée comme l'accueil. */
+function homedesk_cv_is_main_product() {
+	return function_exists( 'is_product' ) && is_product() && 'stacked' === get_post_meta( get_queried_object_id(), '_product_template', true );
+}
+
+/** Page convert courante (clé de templates/convert/) ou ''. */
+function homedesk_cv_page() {
+	if ( is_admin() ) {
+		return '';
+	}
+	if ( homedesk_cv_is_main_product() ) {
+		return 'accueil';
+	}
+	if ( is_404() ) {
+		return 'notfound';
+	}
+	if ( ! is_page() ) {
+		return '';
+	}
+	$slug = get_page_template_slug( get_queried_object_id() );
+	$map  = homedesk_cv_templates();
+	if ( isset( $map[ $slug ] ) ) {
+		return $map[ $slug ];
+	}
+	if ( ! $slug || 'default' === $slug ) { // modèles appliqués sans réglage en base (filtre template_include)
+		if ( homedesk_is_privacy_page() ) {
+			return 'politique';
+		}
+		if ( homedesk_is_contact_page() ) {
+			return 'contact';
+		}
+	}
+	return '';
+}
+
+/** Accueil et fiche produit : sections de vente + formulaire de commande. */
+function homedesk_cv_has_order( $page ) {
+	return 'accueil' === $page;
+}
+
+/** URL de assets/convert/ (avec / final). */
+function homedesk_cv_url() {
+	return get_template_directory_uri() . '/assets/convert/';
+}
+
+/** Liens entre les pages (équivalents WordPress des fichiers .html statiques). */
+function homedesk_cv_link( $page, $frag = '' ) {
+	switch ( $page ) {
+		case 'accueil':
+			// Sur l'accueil et la fiche produit, les ancres restent sur la page
+			return ( $frag && 'accueil' === homedesk_cv_page() ) ? $frag : home_url( '/' . $frag );
+		case 'histoire':
+			$url = home_url( '/notre-histoire/' );
+			break;
+		case 'contact':
+			$url = home_url( '/contactez-nous/' );
+			break;
+		case 'entreprise':
+			$url = home_url( '/' . HOMEDESK_ENTREPRISE_SLUG . '/' );
+			break;
+		case 'retours':
+			$url = home_url( '/' . HOMEDESK_RETOURS_SLUG . '/' );
+			break;
+		case 'politique':
+			$url = get_privacy_policy_url() ? get_privacy_policy_url() : home_url( '/politique-de-confidentialite/' );
+			break;
+		default:
+			$url = home_url( '/' );
+	}
+	return $url . $frag;
+}
+
+/**
+ * Messages de la barre d'annonce : réglage OceanWP « Barre supérieure > Contenu » (Apparence > Personnaliser),
+ * un message par ligne (texte, HTML ou shortcode). Vide → aucun message, la barre n'est pas affichée.
+ */
+function homedesk_cv_announcements() {
+	static $items = null;
+	if ( null !== $items ) {
+		return $items;
+	}
+	$raw = (string) get_theme_mod( 'ocean_top_bar_content', '' );
+	if ( function_exists( 'oceanwp_tm_translation' ) ) {
+		$raw = (string) oceanwp_tm_translation( 'ocean_top_bar_content', $raw );
+	}
+	$raw   = preg_replace( '#<br\s*/?>|</p>#i', "\n", do_shortcode( $raw ) );
+	$items = array();
+	foreach ( preg_split( '/\R/', $raw ) as $line ) {
+		$line = preg_replace( "#<i[^>]*>\s*</i>#i", "", $line ); // icônes Font Awesome vides : la police n'est pas chargée ici
+		$line = trim( wp_kses_post( strip_tags( $line, '<a><b><strong><em><i><span><img>' ) ) );
+		if ( '' !== $line ) {
+			$items[] = $line;
+		}
+	}
+	return $items;
+}
+
+/** Titre H1 : le dernier mot en manuscrit (« Politique de <span class="hand">confidentialité</span> »). */
+function homedesk_cv_title( $title ) {
+	$words = preg_split( '/\s+/', trim( wp_strip_all_tags( $title ) ) );
+	$last  = array_pop( $words );
+	return esc_html( implode( ' ', $words ) ) . ( $words ? ' ' : '' ) . '<span class="hand">' . esc_html( $last ) . '</span>';
+}
+
+/** Formulaire de commande : plugin one-page-cod (produit de la page, sinon produit principal). */
+function homedesk_cv_order_form() {
+	$id = homedesk_order_product_id();
+	return $id ? do_shortcode( '[one_page_cod product_id="' . (int) $id . '"]' ) : '';
+}
+
+/** Formulaire de la page : premier shortcode Contact Form 7 de son contenu (ID différent en local et en prod). */
+function homedesk_cv_page_form() {
+	if ( preg_match( '/\[contact-form-7[^\]]*\]/', (string) get_post_field( 'post_content', get_queried_object_id() ), $m ) ) {
+		return '<div class="cform cform--cf7">' . do_shortcode( $m[0] ) . '</div>'; // champs inchangés, style du design
+	}
+	$c = homedesk_contact_info();
+	return '<p class="pg-intro">Écrivez-nous à <a href="mailto:' . esc_attr( $c['email'] ) . '">' . esc_html( $c['email'] ) . '</a> ou sur <a href="' . esc_url( $c['whatsapp_url'] ) . '" target="_blank" rel="noopener">WhatsApp au ' . esc_html( $c['whatsapp'] ) . '</a>.</p>';
+}
+
+/**
+ * Formulaire de devis de la page Offre entreprise : formulaire Contact Form 7 « Demande de devis entreprise »,
+ * créé une fois par homedesk_devis_form_setup() (local et prod) et modifiable dans Contact > Formulaires.
+ */
+function homedesk_cv_devis_form() {
+	$id = (int) get_option( 'homedesk_devis_form_id' );
+	if ( $id && function_exists( 'wpcf7_contact_form' ) && wpcf7_contact_form( $id ) ) {
+		return '<div class="cform cform--cf7">' . do_shortcode( '[contact-form-7 id="' . $id . '"]' ) . '</div>';
+	}
+	$c = homedesk_contact_info();
+	return '<p class="cform__note">Écrivez-nous à <a href="mailto:' . esc_attr( $c['email'] ) . '">' . esc_html( $c['email'] ) . '</a> ou sur <a href="' . esc_url( $c['whatsapp_url'] ) . '" target="_blank" rel="noopener">WhatsApp au ' . esc_html( $c['whatsapp'] ) . '</a>.</p>';
+}
+
+/** Crée le formulaire CF7 de devis entreprise (une seule fois ; l'ID est gardé dans l'option homedesk_devis_form_id). */
+function homedesk_devis_form_setup() {
+	if ( ! class_exists( 'WPCF7_ContactForm' ) ) {
+		return 0;
+	}
+	$id = (int) get_option( 'homedesk_devis_form_id' );
+	if ( $id && wpcf7_contact_form( $id ) ) {
+		return $id;
+	}
+	$form = WPCF7_ContactForm::get_template( array( 'title' => 'Demande de devis entreprise' ) );
+	$mail = $form->prop( 'mail' );
+	$form->set_properties( array(
+		// Balisage sans mise en forme automatique (filtre wpcf7_autop_or_not ci-dessous) : grille .cform__row du design
+		'form'     => '<label>Entreprise <span class="req">*</span>[text* entreprise autocomplete:organization placeholder "Nom de votre entreprise"]</label>
+<div class="cform__row">
+<label>Adresse mail <span class="req">*</span>[email* email autocomplete:email placeholder "email@entreprise.tn"]</label>
+<label>Téléphone [tel telephone autocomplete:tel placeholder "55 11 22 33 44"]</label>
+</div>
+<div class="cform__row">
+<label>Nombre de postes <span class="req">*</span>[number* postes min:1 placeholder "Ex. 10"]</label>
+<label>Ville [text ville autocomplete:address-level2 placeholder "Tunis, Sfax, Sousse…"]</label>
+</div>
+<label>Message [textarea message placeholder "Tailles souhaitées, délai, questions…"]</label>
+[submit "Recevoir mon devis"]',
+		'mail'     => array_merge( $mail, array(
+			'active'             => true,
+			'subject'            => 'Demande de devis entreprise : [entreprise] ([postes] postes)',
+			'recipient'          => '[_site_admin_email]',
+			'body'               => "Entreprise : [entreprise]\nNombre de postes : [postes]\nVille : [ville]\nTéléphone : [telephone]\nEmail : [email]\n\nMessage :\n[message]\n\n-- \nEnvoyé depuis la page Offre entreprise de [_site_title] ([_site_url])",
+			'additional_headers' => 'Reply-To: [email]',
+			'use_html'           => false,
+		) ),
+		'messages' => array_merge( (array) $form->prop( 'messages' ), array(
+			'mail_sent_ok'     => 'Merci ! Votre demande de devis est bien envoyée. Nous revenons vers vous très vite.',
+			'mail_sent_ng'     => "Une erreur est survenue, votre demande n'est pas partie. Réessayez ou écrivez-nous sur WhatsApp.",
+			'validation_error' => 'Veuillez corriger les champs en erreur.',
+			'spam'             => "Une erreur est survenue, votre demande n'est pas partie. Réessayez ou écrivez-nous sur WhatsApp.",
+			'invalid_required' => 'Ce champ est obligatoire.',
+			'invalid_email'    => 'Adresse mail invalide.',
+			'invalid_tel'      => 'Numéro de téléphone invalide.',
+			'invalid_number'   => 'Indiquez un nombre.',
+			'number_too_small' => 'Indiquez au moins 1 poste.',
+		) ),
+	) );
+	$id = (int) $form->save();
+	if ( $id ) {
+		update_option( 'homedesk_devis_form_id', $id );
+	}
+	return $id;
+}
+
+add_action( 'admin_init', function () {
+	if ( ! get_option( 'homedesk_devis_form_id' ) && current_user_can( 'publish_pages' ) ) {
+		homedesk_devis_form_setup();
+	}
+} );
+
+// Messages CF7 vides (réglages du formulaire illisibles, ex. formulaire de contact) : texte français par défaut
+add_filter( 'wpcf7_display_message', function ( $message, $status ) {
+	if ( '' !== trim( (string) $message ) ) {
+		return $message;
+	}
+	$defaults = array(
+		'mail_sent_ok'     => 'Merci ! Votre message est bien envoyé. Nous vous répondons très vite.',
+		'mail_sent_ng'     => "Une erreur est survenue, votre message n'est pas parti. Réessayez ou écrivez-nous sur WhatsApp.",
+		'spam'             => "Une erreur est survenue, votre message n'est pas parti. Réessayez ou écrivez-nous sur WhatsApp.",
+		'validation_error' => 'Veuillez corriger les champs en erreur.',
+		'invalid_required' => 'Ce champ est obligatoire.',
+		'invalid_too_long' => 'Ce champ est trop long.',
+		'invalid_too_short'=> 'Ce champ est trop court.',
+		'invalid_email'    => 'Adresse mail invalide.',
+		'invalid_tel'      => 'Numéro de téléphone invalide.',
+		'invalid_number'   => 'Indiquez un nombre.',
+		'accept_terms'     => 'Vous devez accepter les conditions.',
+	);
+	return isset( $defaults[ $status ] ) ? $defaults[ $status ] : $message;
+}, 10, 2 );
+
+// Formulaire de devis : pas de <p>/<br> ajoutés par CF7 (le balisage suit la grille .cform du design)
+add_filter( 'wpcf7_autop_or_not', function ( $autop ) {
+	$form = function_exists( 'wpcf7_get_current_contact_form' ) ? wpcf7_get_current_contact_form() : null;
+	return ( $form && (int) $form->id() === (int) get_option( 'homedesk_devis_form_id' ) ) ? false : $autop;
+} );
+
+/** Affiche une page convert complète (appelé par les modèles de page). */
+function homedesk_cv_render( $hd_page ) {
+	if ( have_posts() ) {
+		the_post(); // the_content() / get_the_title() (pages légales)
+	}
+	add_filter( 'opc_form_title', function () { return 'Votre commande'; } );
+	include get_template_directory() . '/templates/convert/page.php';
+}
+
+// Fiche du produit principal = page d'accueil (même design, même formulaire, produit de la fiche)
+// Page 404 au même design (templates/convert/notfound.php)
+add_filter( 'template_include', function ( $template ) {
+	$file = '';
+	if ( homedesk_cv_is_main_product() ) {
+		$file = 'templates/accueil-homedesk.php';
+	} elseif ( is_404() ) {
+		$file = 'templates/page-404.php';
+	}
+	$found = $file ? locate_template( $file ) : '';
+	return $found ? $found : $template;
+}, 20 );
+
+// Assets
+add_action( 'wp_enqueue_scripts', function () {
+	$page = homedesk_cv_page();
+	if ( ! $page ) {
+		return;
+	}
+	$dir  = homedesk_cv_url();
+	$path = get_template_directory() . '/assets/convert/';
+	wp_enqueue_style( 'homedesk-cv-common', $dir . 'shared/common.css', array(), filemtime( $path . 'shared/common.css' ) );
+	wp_enqueue_style( 'homedesk-cv', $dir . 'convert/convert.css', array( 'homedesk-cv-common' ), filemtime( $path . 'convert/convert.css' ) );
+	wp_enqueue_style( 'homedesk-cv-pages', $dir . 'convert/pages.css', array( 'homedesk-cv' ), filemtime( $path . 'convert/pages.css' ) );
+	wp_enqueue_script( 'homedesk-cv', $dir . 'convert/convert.js', array(), filemtime( $path . 'convert/convert.js' ), true );
+	wp_add_inline_script( 'homedesk-cv', 'window.HD_WP = 1;', 'before' ); // Pixel : géré par le thème, pas par convert.js
+}, 100 );
+
+// Pages créées / réglées automatiquement à la première visite de l'admin (local et prod)
+add_action( 'admin_init', function () {
+	if ( get_option( 'homedesk_cv_setup' ) || ! current_user_can( 'publish_pages' ) ) {
+		return;
+	}
+	homedesk_cv_setup();
+} );
+
+/** Crée la page Offre entreprise et donne le modèle « Accueil HomeDesk » à la page d'accueil. */
+function homedesk_cv_setup() {
+	$page = get_page_by_path( HOMEDESK_ENTREPRISE_SLUG );
+	$id   = $page ? $page->ID : wp_insert_post( array(
+		'post_type'    => 'page',
+		'post_status'  => 'publish',
+		'post_title'   => 'Offre entreprise',
+		'post_name'    => HOMEDESK_ENTREPRISE_SLUG,
+		'post_content' => '',
+	) );
+	if ( $id && ! is_wp_error( $id ) ) {
+		update_post_meta( $id, '_wp_page_template', 'templates/page-entreprise.php' );
+		update_post_meta( $id, '_yoast_wpseo_title', 'Offre entreprise · Équipez vos équipes · HomeDesk' );
+		update_post_meta( $id, '_yoast_wpseo_metadesc', 'Équipez vos équipes pour travailler assis ou debout, sur les bureaux que vous avez déjà. Devis personnalisé, livraison gratuite partout en Tunisie.' );
+	}
+	$front = (int) get_option( 'page_on_front' );
+	if ( $front ) {
+		update_post_meta( $front, '_wp_page_template', 'templates/accueil-homedesk.php' );
+	}
+	update_option( 'homedesk_cv_setup', 1 );
 }
 
 // =============================================================================

@@ -303,10 +303,14 @@
                 .html(data.price_html);
 
             // Afficher / mettre à jour la description de la variation
+            // Repliée (<details> fermé) au chargement ; si le client l'a ouverte, elle reste ouverte au changement de taille
+            var wasOpen = $form.find('.opc-variation-desc').prop('open') === true;
             $form.find('.opc-variation-desc').remove();
             if (data.description) {
                 // Après le choix « Version » s'il existe : Taille et Version restent côte à côte
-                var $desc = $('<div class="opc-variation-desc"></div>').html(data.description);
+                var $desc = $('<details class="opc-variation-desc"><summary>Dimensions et détails</summary><div class="opc-variation-desc__body"></div></details>');
+                $desc.find('.opc-variation-desc__body').html(data.description);
+                $desc.prop('open', wasOpen);
                 var $bag = $form.find('.opc-bag-field');
                 if ($bag.length) {
                     $bag.after($desc);

@@ -77,7 +77,9 @@ $hd_tip = '<span class="tip"><button class="tip__btn" type="button" aria-label="
 <body <?php body_class( 'hd-landing hd-landing--' . $hd_lp['audience'] ); ?>>
 <?php wp_body_open(); ?>
 
-<div class="topbar"><?php echo homedesk_topbar_content(); // phpcs:ignore -- HTML statique ?></div>
+<?php if ( homedesk_topbar_content() ) : // réglage « Barre supérieure > Contenu » ; vide → pas de barre ?>
+<div class="topbar"><?php echo homedesk_topbar_content(); // phpcs:ignore -- filtré par wp_kses_post ?></div>
+<?php endif; ?>
 
 <header class="header">
 	<div class="container">

@@ -1,0 +1,200 @@
+/* HomeDesk — design des pages convert appliqué aux autres pages WordPress (panier, boutique, compte, commande…).
+   Ces pages restent rendues par OceanWP / WooCommerce : ce fichier remplace leur header / footer
+   (partiels templates/convert/chrome-*.php) et habille leur contenu avec la typo, les couleurs et les boutons du design.
+   Pas de common.css ici : ses règles globales (body, img, .wrap) casseraient la mise en page d'OceanWP. */
+
+@font-face { font-family: "Poppins"; src: url("../shared/fonts/Poppins-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Poppins"; src: url("../shared/fonts/Poppins-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Poppins"; src: url("../shared/fonts/Poppins-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Poppins"; src: url("../shared/fonts/Poppins-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Caveat"; src: url("../shared/fonts/Caveat-Variable.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+
+:root {
+  --teal: #318b82; --teal-deep: #1d534e; --teal-night: #143834; --teal-pastel: #c1dcd9; --teal-mist: #eaf3f2;
+  --sand: #b09b70; --sand-light: #e7e1d4; --cream: #faf8f4; --white: #fff;
+  --ink: #0d1312; --ink-80: rgba(13, 19, 18, .8); --ink-60: rgba(13, 19, 18, .6); --line: rgba(13, 19, 18, .1);
+  --font: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --hand: "Caveat", "Segoe Print", cursive;
+  --radius: 22px; --radius-sm: 14px; --ease: cubic-bezier(.22, 1, .36, 1);
+  --shadow: 0 1px 2px rgba(20, 56, 52, .06), 0 12px 40px -12px rgba(20, 56, 52, .18);
+  --gutter: clamp(16px, 4vw, 56px); --max: 1240px; --hd-h: 56px;
+}
+
+/* ---------- Barre d'annonce, header, footer (repris de convert.css / pages.css) ---------- */
+.ann, .hd, .ft { font-family: var(--font); line-height: 1.55; }
+.ann *, .hd *, .ft * { box-sizing: border-box; }
+.ann .wrap, .hd .wrap, .ft .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
+.ann { overflow: hidden; background: var(--teal); color: var(--white); font-size: 13px; font-weight: 600; }
+.ann__t { display: flex; gap: 40px; width: max-content; padding: 9px 16px; }
+.ann__t span { white-space: nowrap; }
+.ann__t span:first-child { font-weight: 700; }
+.js .ann__t { animation: hdmq 30s linear infinite; }
+@keyframes hdmq { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .js .ann__t { animation: none; } }
+
+.hd { position: sticky; top: 0; z-index: 999; background: rgba(255, 255, 255, .92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.admin-bar .hd { top: 32px; }
+@media (max-width: 782px) { .admin-bar .hd { top: 0; } }
+.hd .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: var(--hd-h); }
+.hd__logo { line-height: 0; }
+.hd__logo img { height: 18px; width: auto; max-width: none; }
+.hd .btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 18px;
+  border-radius: 999px; background: var(--teal); color: var(--white); font: 600 14px var(--font); letter-spacing: 0; text-transform: none;
+  text-decoration: none; isolation: isolate; overflow: hidden; transition: color .3s;
+}
+.hd .btn::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--teal-deep); transform: translateY(101%); transition: transform .45s var(--ease); }
+.hd .btn:hover { color: var(--white); }
+.hd .btn:hover::before { transform: none; }
+.hd__nav { display: none; }
+@media (min-width: 900px) {
+  :root { --hd-h: 72px; }
+  .hd--pill { top: 14px; margin-top: 14px; background: none; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; pointer-events: none; transition: transform .5s var(--ease); }
+  .admin-bar .hd--pill { top: 46px; }
+  .hd--pill.is-hidden { transform: translateY(-140%); }
+  .hd--pill .wrap {
+    pointer-events: auto; width: min(calc(100% - 24px), 980px); height: auto; padding: 8px 8px 8px 22px; border-radius: 999px;
+    background: rgba(250, 248, 244, .78); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7), 0 8px 30px -14px rgba(20, 56, 52, .35);
+  }
+  .hd--pill .hd__logo img { height: 20px; }
+  .hd--pill .hd__nav { display: block; }
+  .hd__nav ul { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
+  .hd__nav li { margin: 0; }
+  .hd__nav a { display: block; padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 500; text-decoration: none; color: var(--ink-80); transition: background .25s, color .25s; }
+  .hd__nav a:hover { background: var(--teal-mist); color: var(--teal-deep); }
+  .hd--pill .btn { min-height: 42px; }
+}
+
+.ft { padding: 32px 0; background: var(--ink); color: rgba(255, 255, 255, .7); font-size: 13px; }
+.ft .wrap { display: grid; gap: 14px; justify-items: center; text-align: center; }
+.ft img { height: 16px; width: auto; filter: invert(1); }
+.ft nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; }
+.ft a { color: var(--white); text-decoration: none; }
+.ft a:hover { color: var(--teal-pastel); }
+.ft__social { display: flex; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.ft__social li { margin: 0; }
+.ft__social a { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: rgba(255, 255, 255, .1); transition: background .25s; }
+.ft__social a:hover { background: var(--teal); }
+.ft__social svg { width: 18px; height: 18px; fill: currentColor; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Contenu OceanWP / WooCommerce au style du design ----------
+   Tout est limité à #outer-wrap : la barre d'admin WordPress (#wpadminbar, hors de #outer-wrap) garde son style. */
+body, body #outer-wrap, body #wrap, body #main { background: var(--cream); }
+body, body #outer-wrap p, body #outer-wrap li, body #outer-wrap td, body #outer-wrap th, body #outer-wrap label, body #outer-wrap input, body #outer-wrap select, body #outer-wrap textarea, body #outer-wrap button,
+body #outer-wrap .woocommerce, body #outer-wrap .woocommerce-page { font-family: var(--font); }
+body #outer-wrap { color: var(--ink); -webkit-font-smoothing: antialiased; }
+body #outer-wrap h1, body #outer-wrap h2, body #outer-wrap h3, body #outer-wrap h4, body #outer-wrap .page-header-title, body #outer-wrap .woocommerce-loop-product__title, body #outer-wrap .product_title {
+  font-family: var(--font); font-weight: 700; letter-spacing: -.02em; color: var(--ink); text-transform: none;
+}
+body #main { padding-bottom: 24px; }
+/* Liens dans le texte uniquement (les boutons des blocs, ex. bandeau de la boutique, gardent leur style) */
+body #main p a:not(.button):not([class*="button"]), body #outer-wrap .woocommerce-MyAccount-content a:not(.button) { color: var(--teal-deep); }
+body #main p a:not(.button):not([class*="button"]):hover { color: var(--teal); }
+::selection { background: var(--teal-pastel); color: var(--ink); }
+
+/* Bandeau titre OceanWP */
+body #outer-wrap .page-header { background-color: var(--cream); }
+body #outer-wrap .page-header-title { font-size: clamp(28px, 4vw, 44px); }
+
+/* Boutons */
+body #outer-wrap .button, body #outer-wrap button.button, body #outer-wrap input.button, body #outer-wrap a.button, body #outer-wrap button[type="submit"], body #outer-wrap input[type="submit"],
+body #outer-wrap .woocommerce #respond input#submit, body #outer-wrap .woocommerce a.button.alt, body #outer-wrap .woocommerce button.button.alt,
+body #outer-wrap .woocommerce input.button.alt, body #outer-wrap #place_order, body #outer-wrap .wc-proceed-to-checkout .checkout-button, body #outer-wrap .wc-block-components-button {
+  min-height: 48px; padding: 12px 26px !important; border: 0; border-radius: 999px !important;
+  background: var(--teal) !important; color: var(--white) !important; font: 600 15px/1.2 var(--font) !important;
+  letter-spacing: 0 !important; text-transform: none !important; box-shadow: 0 10px 30px -12px rgba(49, 139, 130, .7);
+  transition: background .3s var(--ease);
+}
+body #outer-wrap .button:hover, body #outer-wrap button[type="submit"]:hover, body #outer-wrap input[type="submit"]:hover, body #outer-wrap #place_order:hover,
+body #outer-wrap .wc-proceed-to-checkout .checkout-button:hover { background: var(--teal-deep) !important; color: var(--white) !important; }
+body #outer-wrap .button:disabled, body #outer-wrap .button.disabled { opacity: .5; }
+
+/* Champs */
+body #outer-wrap input[type="text"], body #outer-wrap input[type="email"], body #outer-wrap input[type="tel"], body #outer-wrap input[type="password"], body #outer-wrap input[type="number"],
+body #outer-wrap input[type="search"], body #outer-wrap input[type="url"], body #outer-wrap textarea, body #outer-wrap select, body #outer-wrap .select2-container .select2-selection {
+  min-height: 48px; padding: 10px 14px; border: 1.5px solid var(--line) !important; border-radius: 12px !important;
+  background: var(--white) !important; color: var(--ink); font-size: 16px; box-shadow: none;
+}
+body #outer-wrap textarea { min-height: 120px; }
+body #outer-wrap input:focus, body #outer-wrap textarea:focus, body #outer-wrap select:focus { outline: none; border-color: var(--teal) !important; }
+body #outer-wrap .woocommerce form .form-row label, body #outer-wrap .woocommerce-form label { font-weight: 600; font-size: 14px; color: var(--ink); }
+body #outer-wrap .required { color: var(--teal); }
+
+/* Messages WooCommerce */
+body #outer-wrap .woocommerce-message, body #outer-wrap .woocommerce-info, body #outer-wrap .woocommerce-error, body #outer-wrap .wc-block-components-notice-banner {
+  border: 0 !important; border-radius: var(--radius-sm); background: var(--white) !important; color: var(--ink-80);
+  box-shadow: inset 4px 0 0 var(--teal), inset 0 0 0 1px var(--line); font-size: 15px; text-transform: none; letter-spacing: 0;
+}
+body #outer-wrap .woocommerce-error { box-shadow: inset 4px 0 0 #c0392b, inset 0 0 0 1px var(--line); }
+body #outer-wrap .woocommerce-message::before, body #outer-wrap .woocommerce-info::before { color: var(--teal); }
+
+/* Cartes (formulaires du compte, panier, commande) */
+body #outer-wrap .woocommerce form.login, body #outer-wrap .woocommerce form.register, body #outer-wrap .woocommerce form.lost_reset_password,
+body #outer-wrap .woocommerce-cart-form, body #outer-wrap .cart_totals, body #outer-wrap .woocommerce-checkout-review-order, body #outer-wrap #customer_details,
+body #outer-wrap .woocommerce-MyAccount-content, body #outer-wrap .woocommerce-order {
+  padding: clamp(18px, 3vw, 28px); border: 0 !important; border-radius: var(--radius) !important; background: var(--white);
+  box-shadow: var(--shadow);
+}
+body #outer-wrap .woocommerce table.shop_table { border: 0; border-radius: var(--radius-sm); overflow: hidden; }
+body #outer-wrap .woocommerce table.shop_table th { font-weight: 600; color: var(--ink); text-transform: none; letter-spacing: 0; }
+body #outer-wrap .woocommerce table.shop_table td, body #outer-wrap .woocommerce table.shop_table th { border-color: var(--line); }
+body #outer-wrap .cart_totals h2, body #outer-wrap #order_review_heading, body #outer-wrap .woocommerce-billing-fields h3 { font-size: 22px; }
+body #outer-wrap .woocommerce .amount, body #outer-wrap .woocommerce .price { color: var(--teal-deep); font-weight: 600; }
+body #outer-wrap .woocommerce .price del .amount { color: var(--ink-60); font-weight: 400; }
+
+/* Mon compte : menu en pilules */
+body #outer-wrap .woocommerce-MyAccount-navigation ul { display: grid; gap: 6px; margin: 0; padding: 0; border: 0; list-style: none; }
+body #outer-wrap .woocommerce-MyAccount-navigation ul li { border: 0 !important; }
+body #outer-wrap .woocommerce-MyAccount-navigation ul li a { display: block; padding: 10px 16px; border-radius: 999px; color: var(--ink-80) !important; font-weight: 500; }
+body #outer-wrap .woocommerce-MyAccount-navigation ul li a::before { display: none; }
+body #outer-wrap .woocommerce-MyAccount-navigation ul li.is-active a, body #outer-wrap .woocommerce-MyAccount-navigation ul li a:hover { background: var(--teal-mist); color: var(--teal-deep) !important; }
+
+/* Boutique : cartes produit */
+body #outer-wrap .woocommerce ul.products li.product .product-inner, body #outer-wrap .woocommerce ul.products li.product.owp-content-center .product-inner {
+  padding: 12px 12px 18px; border-radius: var(--radius); background: var(--white); box-shadow: var(--shadow); overflow: hidden;
+}
+body #outer-wrap .woocommerce ul.products li.product .woo-entry-image img, body #outer-wrap .woocommerce ul.products li.product img { border-radius: var(--radius-sm); }
+body #outer-wrap .woocommerce ul.products li.product .woocommerce-loop-product__title,
+body #outer-wrap .woocommerce ul.products li.product li.title a { font-size: 15px; font-weight: 600; color: var(--ink) !important; }
+body #outer-wrap .woocommerce span.onsale, body #outer-wrap .woocommerce ul.products li.product .outofstock-badge { border-radius: 999px; background: var(--teal); font: 600 12px var(--font); text-transform: none; }
+body #outer-wrap .woocommerce-pagination .page-numbers a, body #outer-wrap .woocommerce-pagination .page-numbers span { border-radius: 999px; }
+body #outer-wrap .woocommerce-pagination .page-numbers span.current { background: var(--teal); color: var(--white); }
+body #outer-wrap .oceanwp-toolbar { border-color: var(--line); }
+
+/* ---------- Boutique : bannière .shop-hero au style du design (comme le hero de Notre histoire) ---------- */
+body .shop-hero { margin-top: clamp(16px, 3vw, 32px); display: flex; align-items: flex-end; justify-content: flex-start; min-height: min(62vh, 520px); margin-bottom: clamp(28px, 5vw, 56px); text-align: left; background-size: cover; background-position: 60% 30%; }
+body .shop-hero__overlay {
+  background:
+    linear-gradient(90deg, rgba(20, 56, 52, .88) 0%, rgba(20, 56, 52, .55) 45%, rgba(20, 56, 52, .1) 100%),
+    linear-gradient(180deg, rgba(15, 24, 23, 0) 55%, rgba(15, 24, 23, .45) 100%);
+}
+body .shop-hero__inner { width: 100%; max-width: var(--max); margin: 0 auto; padding: clamp(40px, 7vw, 72px) var(--gutter); }
+body #outer-wrap .shop-hero__title { /* #outer-wrap : passe devant la couleur des titres (body #outer-wrap h1) */
+  max-width: 14em; color: var(--white); font: 700 clamp(30px, 4.4vw, 52px)/1.08 var(--font); letter-spacing: -.03em; text-transform: none;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, .25);
+}
+body .shop-hero__title::before {
+  content: "La boutique HomeDesk"; display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+  color: var(--teal-pastel); font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; text-shadow: none;
+}
+body .shop-hero__btn {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; padding: 0 26px; min-height: 52px; border: 0; border-radius: 999px;
+  background: var(--white); color: var(--teal-night) !important; font: 600 16px var(--font); letter-spacing: 0; text-transform: none;
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .45); transition: background .3s var(--ease), transform .3s var(--ease);
+}
+body .shop-hero__btn:hover, body .shop-hero__btn:focus { background: var(--sand-light); color: var(--teal-night) !important; transform: translateY(-2px); }
+@media (max-width: 600px) {
+  body .shop-hero { min-height: 380px; background-position: 70% 30%; }
+  body .shop-hero__overlay { background: linear-gradient(180deg, rgba(20, 56, 52, .25) 0%, rgba(20, 56, 52, .65) 45%, rgba(20, 56, 52, .92) 100%); }
+  body .shop-hero__btn { width: 100%; justify-content: center; }
+}
+
+/* Footer : icônes réseaux sociaux animées comme les boutons (fond qui monte du bas, icône qui se soulève) */
+.ft__social a { position: relative; isolation: isolate; overflow: hidden; transition: background .3s var(--ease), box-shadow .3s var(--ease); }
+.ft__social a::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--teal); transform: translateY(101%); transition: transform .45s var(--ease); }
+.ft__social a:hover, .ft__social a:focus-visible { background: rgba(255, 255, 255, .1); box-shadow: 0 10px 24px -10px rgba(49, 139, 130, .8); }
+.ft__social a:hover::before, .ft__social a:focus-visible::before { transform: none; }
+.ft__social svg { transition: transform .35s var(--ease); }
+.ft__social a:hover svg, .ft__social a:focus-visible svg { transform: translateY(-2px) scale(1.08); }
+@media (prefers-reduced-motion: reduce) { .ft__social a::before, .ft__social svg { transition: none; } }

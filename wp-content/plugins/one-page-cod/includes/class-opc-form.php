@@ -247,7 +247,7 @@ class OPC_Form {
                     </button>
                 </div>
                 <div class="team-offer">
-                    <a href="<?php echo esc_url(home_url('/contactez-nous')); ?>" class="team-offer__link">
+                    <a href="<?php echo esc_url(home_url('/offre-entreprise')); ?>" class="team-offer__link">
                         <span class="team-offer__text" style="text-align:center">
                            <span class="text-big"> Vos équipes souffrent-elles de maux de dos ?</span> Obtenez une offre entreprise sur mesure
                         </span>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>HomeDesk · 3D assis / debout</title>
+  <!-- Scène 3D du bloc « Assis / Debout » (PC uniquement), chargée en iframe par convert.js.
+       Pilotée par postMessage({hdMode:'assis'|'debout'}). ?capture=1 expose window.hdCapture(p) pour générer la boucle mobile. -->
+  <style>
+    @font-face { font-family: "Poppins"; src: url("../shared/fonts/Poppins-SemiBold.woff2") format("woff2"); font-weight: 600; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+    canvas { display: block; width: 100%; height: 100%; }
+    body.capture { background: #faf8f4; }
+    .pill { display: none; position: fixed; left: 50%; top: 5%; transform: translateX(-50%); padding: 5px; border-radius: 999px; background: #fff; box-shadow: 0 6px 24px -8px rgba(20,56,52,.35); font: 600 22px Poppins, sans-serif; }
+    .capture .pill { display: flex; }
+    .pill span { position: relative; z-index: 1; width: 118px; padding: 9px 0; text-align: center; color: #1d534e; transition: none; }
+    .pill span.on { color: #fff; }
+    .pill i { position: absolute; top: 5px; bottom: 5px; left: 5px; width: 118px; border-radius: 999px; background: #318b82; transform: translateX(calc(var(--k, 1) * 118px)); }
+  </style>
+</head>
+<body>
+  <canvas id="c" aria-hidden="true"></canvas>
+  <div class="pill" aria-hidden="true"><i></i><span data-m="assis">Assis</span><span data-m="debout" class="on">Debout</span></div>
+  <script src="../v1-3d/scene.js"></script>
+  <script>
+  (async () => {
+    const capture = /[?&]capture=1/.test(location.search);
+    if (capture) document.body.classList.add('capture');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // États des étagères (repris de v1-3d/v1.js, hauteur standard 1,80 m)
+    const MODES = {
+      assis:  { n40: 8, n54: 9, show54: 0, kbDesk: 1 },
+      debout: { n40: 3, n54: 8, show54: 1, kbDesk: 0 }
+    };
+    const scene = await HomeDeskScene.createScene(document.getElementById('c'), { mobile: innerWidth < 700 });
+    const S = scene.S;
+    Object.assign(S, { x: 0, y: -6, scale: 1.08, yaw: -0.78, explode: 0, laptopDesk: 0, kbShow: 1, labels: 0, eye: 0, float: capture || reduce ? 0 : 1 }, MODES.debout);
+
+    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const seg = (t, a, b) => ease(Math.min(1, Math.max(0, (t - a) / (b - a))));
+
+    // Valeurs de la transition from → to à l'instant t (0…1), même chorégraphie que la timeline GSAP de v1.js :
+    // l'étagère sort (pull), change de cran, puis revient ; la 2e étagère et le clavier suivent.
+    function frame(from, to, t) {
+      const out = {};
+      for (const [n, pull] of [['n40', 'pull40'], ['n54', 'pull54']]) {
+        const moves = from[n] !== to[n];
+        out[n] = from[n] + (to[n] - from[n]) * seg(t, .25, .7);
+        out[pull] = moves ? 12 * (seg(t, 0, .3) - seg(t, .66, 1)) : 0;
+      }
+      out.show54 = from.show54 + (to.show54 - from.show54) * (to.show54 ? seg(t, 0, .5) : seg(t, .15, .65));
+      out.kbDesk = from.kbDesk + (to.kbDesk - from.kbDesk) * seg(t, .08, .8);
+      return out;
+    }
+
+    let mode = 'debout', anim = 0;
+    function go(next) {
+      if (next === mode || !MODES[next]) return;
+      const from = { ...MODES[mode] }, to = MODES[next];
+      mode = next;
+      cancelAnimationFrame(anim);
+      if (reduce) { Object.assign(S, to); return; }
+      const t0 = performance.now(), dur = 1300;
+      const step = now => {
+        const t = Math.min(1, (now - t0) / dur);
+        Object.assign(S, frame(from, to, t));
+        if (t < 1) anim = requestAnimationFrame(step);
+      };
+      anim = requestAnimationFrame(step);
+    }
+
+    addEventListener('message', e => { if (e.data && e.data.hdMode) go(e.data.hdMode); });
+
+    if (capture) {
+      // p 0…1 : debout (pause) → assis → pause → debout
+      window.hdCapture = p => {
+        const k = p < .1 ? 0 : p < .45 ? frame(MODES.debout, MODES.assis, (p - .1) / .35)
+          : p < .6 ? 1 : p < .95 ? frame(MODES.assis, MODES.debout, (p - .6) / .35) : 0;
+        Object.assign(S, k === 0 ? MODES.debout : k === 1 ? MODES.assis : k);
+        // Pastille : bascule au début de chaque transition
+        const pill = document.querySelector('.pill');
+        const toAssis = p >= .1 && p < .6;
+        const pk = p < .1 ? 1 : p < .16 ? 1 - ease((p - .1) / .06) : p < .6 ? 0 : p < .66 ? ease((p - .6) / .06) : 1;
+        pill.style.setProperty('--k', pk.toFixed(3));
+        pill.querySelector('[data-m="assis"]').classList.toggle('on', toAssis);
+        pill.querySelector('[data-m="debout"]').classList.toggle('on', !toAssis);
+        scene.renderOnce();
+        return true;
+      };
+      window.hdReady = true;
+      scene.renderOnce();
+      return;
+    }
+
+    scene.start();
+    document.addEventListener('visibilitychange', () => document.hidden ? scene.stop() : scene.start());
+    parent.postMessage({ hdReady: true }, '*');
+  })().catch(err => { console.warn('[HomeDesk] 3D indisponible', err); parent.postMessage({ hdFail: true }, '*'); });
+  </script>
+</body>
+</html>

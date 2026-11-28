@@ -431,15 +431,48 @@ select.opc-input {
     font-size: 1.1rem;
 }
 
+/* Description de la taille : <details> replié au chargement */
 .opc-variation-desc {
-    margin-top: 12px;
-    padding: 12px 16px;
+    margin: 12px 0 18px;
     background: #fff;
+    border: 1.5px solid #d8e2e1;
     border-radius: 8px;
-    border-left: 3px solid #318b82;
     font-size: 0.88rem;
     color: #444;
     line-height: 1.65;
+    transition: border-color 0.2s;
+}
+.opc-variation-desc[open],
+.opc-variation-desc:hover { border-color: #318b82; }
+
+.opc-variation-desc > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 14px;
+    color: #318b82;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+}
+.opc-variation-desc > summary::-webkit-details-marker { display: none; }
+.opc-variation-desc > summary::after {
+    content: '';
+    flex: none;
+    width: 12px;
+    height: 8px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23318b82' d='M1.41 0L6 4.58 10.59 0 12 1.41l-6 6-6-6z'/%3E%3C/svg%3E") no-repeat center;
+    transition: transform 0.25s;
+}
+.opc-variation-desc[open] > summary::after { transform: rotate(180deg); }
+.opc-variation-desc > summary:focus-visible { outline: 2px solid #318b82; outline-offset: 2px; border-radius: 6px; }
+
+.opc-variation-desc__body {
+    padding: 2px 16px 14px;
+    border-top: 1px solid #edf1f1;
 }
 
 .opc-variation-desc ul,
