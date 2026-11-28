@@ -1654,36 +1654,6 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_add_inline_script( 'homedesk-cv', 'window.HD_WP = 1;', 'before' ); // Pixel : géré par le thème, pas par convert.js
 }, 100 );
 
-// Pages créées / réglées automatiquement à la première visite de l'admin (local et prod)
-add_action( 'admin_init', function () {
-	if ( get_option( 'homedesk_cv_setup' ) || ! current_user_can( 'publish_pages' ) ) {
-		return;
-	}
-	homedesk_cv_setup();
-} );
-
-/** Crée la page Offre entreprise et donne le modèle « Accueil HomeDesk » à la page d'accueil. */
-function homedesk_cv_setup() {
-	$page = get_page_by_path( HOMEDESK_ENTREPRISE_SLUG );
-	$id   = $page ? $page->ID : wp_insert_post( array(
-		'post_type'    => 'page',
-		'post_status'  => 'publish',
-		'post_title'   => 'Offre entreprise',
-		'post_name'    => HOMEDESK_ENTREPRISE_SLUG,
-		'post_content' => '',
-	) );
-	if ( $id && ! is_wp_error( $id ) ) {
-		update_post_meta( $id, '_wp_page_template', 'templates/page-entreprise.php' );
-		update_post_meta( $id, '_yoast_wpseo_title', 'Offre entreprise · Équipez vos équipes · HomeDesk' );
-		update_post_meta( $id, '_yoast_wpseo_metadesc', 'Équipez vos équipes pour travailler assis ou debout, sur les bureaux que vous avez déjà. Devis personnalisé, livraison gratuite partout en Tunisie.' );
-	}
-	$front = (int) get_option( 'page_on_front' );
-	if ( $front ) {
-		update_post_meta( $front, '_wp_page_template', 'templates/accueil-homedesk.php' );
-	}
-	update_option( 'homedesk_cv_setup', 1 );
-}
-
 // =============================================================================
 // PAGE « RETOURS ET REMBOURSEMENT » — contenu versionné dans templates/page-retours.php
 // =============================================================================
