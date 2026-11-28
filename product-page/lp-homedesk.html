@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HomeDesk — Travaillez assis et debout, sans changer de bureau</title>
+<meta name="description" content="HomeDesk se pose sur votre bureau et vous permet d'alterner assis et debout en 5 secondes. Fabriqué en Tunisie, livraison gratuite sous 72h, paiement à la livraison, 3 jours pour essayer.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#318b82">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/img/hero-homme-pc.webp" fetchpriority="high">
+<!--
+  ============================================================================================================
+  HomeDesk — Landing page générale (audience : personnes qui travaillent longtemps devant un écran — vouvoiement)
+  Gabarit : regles-product-page.md (ordre des sections 0 → 15, données §5, allégations santé §6, design §7).
+  Composants my-biblio adaptés : marquee (carousels/parallax-marquee), product-gallery (galleries), stats-counter
+  (sections), hover-reveal-card (cards), before-after (interactive), video autoplay + ambient glow (players/ambient-player),
+  comparison-table (charts), testimonial-slider (sections), numbered-faq (accordions), top-ring (navigation),
+  multi-step-form + smart-fields (forms) pour le formulaire COD.
+  Médias : assets/img/*.webp et assets/video/homedesk-demo.mp4 (dossier product-page).
+  ⚠ MAQUETTE : le formulaire n'envoie rien (CONFIG.orderEndpoint = null). Avis marqués data-temoignage="fictif" à remplacer.
+  Contenu visible sans JavaScript : les animations ne s'activent qu'avec la classe html.js.
+  ============================================================================================================
+-->
+<script>document.documentElement.className += ' js';</script>
+<style>
+:root {
+  --teal: #318b82; --teal-d: #22766c; --teal-l: #e4f2f0; --mint: #d6efe9; --cream: #f4f4f0; --sand: #b09b70; --sand-l: #efe8d8;
+  --ink: #1a1a1a; --ink-2: #3d6763; --dark: #0f1a18; --muted: #5d6b69; --line: #e2e0d8; --red: #e74c3c; --white: #fff;
+  --ft: 'Montserrat', system-ui, sans-serif; --fb: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --r: 20px; --shadow: 0 18px 44px rgba(15, 26, 24, .10); --wrap: 1120px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #fff; color: var(--ink); font: 400 16px/1.65 var(--fb); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+img, video { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; }
+h1, h2, h3 { margin: 0; font-family: var(--ft); line-height: 1.1; letter-spacing: -.02em; }
+p { margin: 0; }
+.wrap { width: min(var(--wrap), 100% - 32px); margin-inline: auto; }
+.sec { padding: clamp(52px, 8vw, 96px) 0; }
+.sec--cream { background: var(--cream); } .sec--dark { background: var(--dark); color: #fff; overflow: hidden; } .sec--mint { background: linear-gradient(180deg, #fff, var(--teal-l)); }
+.eyebrow { display: inline-block; font: 800 12px/1.3 var(--ft); letter-spacing: .16em; text-transform: uppercase; color: var(--teal); }
+.sec--dark .eyebrow { color: #8fdcd2; }
+.h2 { margin-top: 10px; font-size: clamp(28px, 4.4vw, 46px); font-weight: 900; }
+.h2 span { color: var(--teal); } .sec--dark .h2 span { color: #8fdcd2; }
+.lead { margin-top: 14px; max-width: 640px; font-size: clamp(16px, 1.6vw, 18px); color: var(--muted); }
+.sec--dark .lead { color: #b9c9c6; }
+.center { text-align: center; } .center .lead { margin-inline: auto; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 30px; border: 0; border-radius: 999px; background: var(--teal); color: #fff; font: 800 15px/1 var(--ft); letter-spacing: .04em; text-transform: uppercase; text-decoration: none; cursor: pointer; box-shadow: 0 10px 24px rgba(49, 139, 130, .32); transition: background .25s, transform .25s; }
+.btn:hover { background: var(--teal-d); transform: translateY(-2px); }
+.btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.btn svg { width: 18px; height: 18px; flex: none; }
+.micro { margin-top: 10px; font-size: 13px; color: var(--muted); }
+.sec--dark .micro { color: #9fb3af; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.js .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s, transform .8s cubic-bezier(.2, .8, .2, 1); }
+.js .reveal.in { opacity: 1; transform: none; }
+
+/* 0. annonce (marquee) */
+.ann { overflow: hidden; background: var(--teal); color: #fff; font: 600 13px/1 var(--fb); }
+.ann__t { display: flex; gap: 46px; width: max-content; padding: 10px 0; }
+.js .ann__t { animation: mq 32s linear infinite; }
+.ann__t span { white-space: nowrap; }
+@keyframes mq { to { transform: translateX(-50%); } }
+
+/* 1. header minimal */
+.hd { position: sticky; top: 0; z-index: 50; background: rgba(255, 255, 255, .92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.hd .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 62px; }
+.hd__logo { display: inline-flex; }
+.hd__logo img { height: 20px; width: auto; }
+.hd__r { display: flex; align-items: center; gap: 8px; }
+.hd .btn { min-height: 42px; padding: 0 20px; font-size: 12px; box-shadow: none; }
+.wa { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: #25d366; color: #fff; }
+.wa svg { width: 22px; height: 22px; }
+.wa[hidden] { display: none; }
+
+/* 2. hero */
+.hero { padding: clamp(22px, 4vw, 56px) 0 clamp(36px, 6vw, 72px); background: linear-gradient(180deg, #fff, var(--cream)); }
+.hero__g { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(24px, 5vw, 64px); align-items: center; }
+.hero h1 { margin-top: 12px; font-size: clamp(30px, 4.8vw, 54px); font-weight: 900; }
+.hero h1 span { color: var(--teal); }
+.hero__sub { margin-top: 14px; max-width: 520px; font-size: clamp(16px, 1.6vw, 18px); color: var(--muted); }
+.checks { display: grid; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
+.checks li { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; }
+.checks li::before { content: '✓'; flex: none; display: grid; place-items: center; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; background: var(--teal); color: #fff; font-size: 12px; font-weight: 700; }
+.proof { display: flex; align-items: center; gap: 10px; margin-top: 18px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.proof__s { color: #f2b01e; letter-spacing: 1px; font-size: 16px; }
+.proof__av { display: flex; } .proof__av img { width: 30px; height: 30px; margin-left: -8px; border: 2px solid #fff; border-radius: 50%; object-fit: cover; } .proof__av img:first-child { margin-left: 0; }
+.hero__cta { margin-top: 22px; }
+.hero__price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 10px; margin-top: 12px; font-size: 14px; color: var(--muted); }
+.hero__price b { font: 900 24px var(--ft); color: var(--ink); }
+.pg { position: relative; }
+.pg__main { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 26px; background: var(--cream); box-shadow: var(--shadow); touch-action: pan-y; }
+.pg__main img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.js .pg__main img { opacity: 0; transform: scale(1.04); transition: opacity .7s, transform 1.2s cubic-bezier(.2, .8, .2, 1); }
+.js .pg__main img.on { opacity: 1; transform: none; }
+.pg__price { display: none; position: absolute; z-index: 2; left: 12px; bottom: 12px; padding: 8px 12px; border-radius: 14px; background: rgba(15, 26, 24, .88); color: #fff; font-size: 12px; line-height: 1.35; }
+.pg__price b { font: 900 18px var(--ft); }
+.pg__tag { position: absolute; z-index: 2; left: 14px; top: 14px; padding: 7px 12px; border-radius: 999px; background: rgba(255, 255, 255, .94); font: 700 12px var(--ft); }
+.pg__arr { position: absolute; z-index: 2; right: 12px; bottom: 12px; display: none; gap: 6px; }
+.js .pg__arr { display: flex; }
+.pg__arr button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .94); cursor: pointer; font-size: 17px; }
+.pg__th { display: none; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
+.js .pg__th { display: grid; }
+.pg__th button { padding: 0; aspect-ratio: 1; overflow: hidden; border: 2px solid transparent; border-radius: 12px; background: var(--cream); cursor: pointer; opacity: .6; transition: opacity .25s, border-color .25s; }
+.pg__th button.on { opacity: 1; border-color: var(--teal); }
+.pg__th img { width: 100%; height: 100%; object-fit: cover; }
+
+/* 3. réassurance */
+.rea { background: var(--dark); color: #fff; }
+.rea__g { display: grid; grid-template-columns: repeat(4, 1fr); }
+.rea__i { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 18px 10px; font-size: 14px; font-weight: 500; text-align: left; border-left: 1px solid rgba(255, 255, 255, .1); }
+.rea__i:first-child { border-left: 0; }
+.rea__i i { font-style: normal; font-size: 22px; }
+
+/* 4. problème */
+.pb__g { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
+.pb__day { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 24px; }
+.pb__day div { padding: 14px; border-radius: 16px; background: #fff; box-shadow: 0 4px 16px rgba(0, 0, 0, .04); }
+.pb__day b { display: block; font: 800 12px var(--ft); letter-spacing: .08em; text-transform: uppercase; color: var(--teal); }
+.pb__day span { display: block; margin-top: 6px; font-size: 14px; color: var(--ink-2); line-height: 1.45; }
+.pb__bascule { margin-top: 20px; padding: 16px 18px; border-left: 4px solid var(--teal); border-radius: 0 14px 14px 0; background: #fff; font-weight: 600; }
+.pb__img { border-radius: 24px; overflow: hidden; box-shadow: var(--shadow); }
+
+/* 5. solution + démo */
+.sol__g { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: center; margin-top: 38px; }
+.steps { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; counter-reset: s; }
+.steps li { counter-increment: s; display: flex; gap: 16px; align-items: flex-start; padding: 18px; border-radius: 18px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1); }
+.steps li::before { content: counter(s); flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: #fff; font: 900 18px var(--ft); }
+.steps b { display: block; font: 800 17px var(--ft); } .steps span { color: #b9c9c6; font-size: 15px; }
+.figs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+.figs div { padding: 14px 10px; border-radius: 16px; background: rgba(143, 220, 210, .1); text-align: center; }
+.figs b { display: block; font: 900 clamp(26px, 3.4vw, 36px)/1 var(--ft); color: #8fdcd2; }
+.figs span { display: block; margin-top: 6px; font-size: 13px; color: #b9c9c6; }
+.vid { position: relative; isolation: isolate; }
+.vid canvas { position: absolute; inset: -8%; z-index: -1; width: 116%; height: 116%; filter: blur(46px) saturate(1.4); opacity: .7; pointer-events: none; }
+.vid__box { position: relative; overflow: hidden; border-radius: 24px; aspect-ratio: 16 / 9; background: #000; }
+.vid__box video { width: 100%; height: 100%; object-fit: cover; }
+.vid__ui { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 6px; }
+.vid__ui button { display: grid; place-items: center; width: 42px; height: 42px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .92); cursor: pointer; color: var(--ink); }
+.vid__ui svg { width: 16px; height: 16px; }
+.vid__cap { margin-top: 10px; font-size: 13px; color: #9fb3af; text-align: center; }
+
+/* 6. bénéfices */
+.bf__g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 36px; }
+.bf { position: relative; overflow: hidden; border-radius: 22px; background: #fff; box-shadow: 0 6px 22px rgba(0, 0, 0, .05); }
+.bf__img { aspect-ratio: 4 / 3; overflow: hidden; background: var(--cream); }
+.bf__img img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
+.bf:hover .bf__img img { transform: scale(1.05); }
+.bf__t { padding: 18px 18px 20px; }
+.bf h3 { font-size: 18px; font-weight: 800; }
+.bf p { margin-top: 6px; font-size: 15px; color: var(--muted); }
+.bf small { display: inline-block; margin-top: 10px; padding: 3px 9px; border-radius: 999px; background: var(--cream); font-size: 12px; color: var(--ink-2); }
+
+/* 7. avant / après */
+.ba__g { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
+.bab { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 24px; user-select: none; touch-action: pan-y; box-shadow: var(--shadow); --x: 50%; }
+.bab img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.bab__a { clip-path: inset(0 calc(100% - var(--x)) 0 0); }
+.bab__h { position: absolute; top: 0; bottom: 0; left: var(--x); width: 3px; translate: -50% 0; background: #fff; pointer-events: none; }
+.bab__h::after { content: '⟷'; position: absolute; top: 50%; left: 50%; translate: -50% -50%; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #fff; color: var(--teal); font-size: 20px; font-weight: 700; box-shadow: 0 6px 18px rgba(0, 0, 0, .25); }
+.bab__l { position: absolute; top: 14px; padding: 6px 12px; border-radius: 999px; font: 800 11px var(--ft); letter-spacing: .1em; color: #fff; pointer-events: none; }
+.bab__l--a { left: 14px; background: #6d6d6d; } .bab__l--b { right: 14px; background: var(--teal); }
+.bab input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.ba__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
+.ba__c { padding: 18px; border-radius: 16px; background: var(--cream); }
+.ba__c h3 { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
+.ba__c ul { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 14px; }
+.ba__c--a h3 { color: #6d6d6d; } .ba__c--a li::before { content: '–  '; color: #8a8a8a; font-weight: 700; }
+.ba__c--b { background: var(--teal-l); } .ba__c--b h3 { color: var(--teal-d); } .ba__c--b li::before { content: '✓  '; color: var(--teal); font-weight: 700; }
+
+/* 8. preuves sociales */
+.sp__top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px; }
+.sp__score { display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-radius: 18px; background: #fff; box-shadow: 0 6px 20px rgba(0, 0, 0, .05); }
+.sp__score b { font: 900 34px/1 var(--ft); } .sp__score span { font-size: 13px; color: var(--muted); } .sp__score .proof__s { display: block; }
+.tm__track { display: flex; gap: 14px; margin-top: 30px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px; scrollbar-width: thin; }
+.tm { flex: 0 0 min(340px, 86%); scroll-snap-align: start; display: flex; flex-direction: column; margin: 0; padding: 22px; border-radius: 22px; background: #fff; box-shadow: 0 6px 20px rgba(0, 0, 0, .05); }
+.tm--real { border: 2px solid var(--teal); }
+.tm__badge { align-self: flex-start; margin-bottom: 8px; padding: 3px 9px; border-radius: 999px; background: var(--teal-l); color: var(--teal-d); font: 700 11px var(--ft); letter-spacing: .04em; }
+.tm blockquote { margin: 10px 0 0; font-size: 15px; flex: 1; }
+.tm__photo { margin-top: 12px; border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 3; } .tm__photo img { width: 100%; height: 100%; object-fit: cover; }
+.tm figcaption { display: flex; align-items: center; gap: 12px; margin-top: 16px; font-size: 14px; }
+.tm figcaption img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+.tm figcaption small { display: block; color: var(--muted); }
+.tm__nav { display: none; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+.js .tm__nav { display: flex; }
+.tm__nav button { width: 44px; height: 44px; border: 1.5px solid var(--ink); border-radius: 50%; background: none; cursor: pointer; font-size: 17px; }
+.ugc { overflow: hidden; margin-top: 40px; }
+.ugc__row { display: flex; gap: 12px; width: max-content; }
+.js .ugc__row { animation: mq 55s linear infinite; }
+.ugc__row:hover { animation-play-state: paused; }
+.ugc__row img { width: clamp(130px, 16vw, 190px); aspect-ratio: 480 / 853; object-fit: cover; border-radius: 16px; }
+
+/* 9. objection */
+.ob__g { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
+.ob__imgs { display: grid; grid-template-columns: 1.3fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px; }
+.ob__imgs img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; }
+.ob__imgs img:first-child { grid-row: span 2; }
+.ob__facts { display: grid; gap: 10px; margin-top: 22px; }
+.ob__facts div { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 16px; background: #fff; }
+.ob__facts i { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--teal-l); font-style: normal; font-size: 18px; }
+.ob__facts b { display: block; font-size: 15px; } .ob__facts span { font-size: 14px; color: var(--muted); }
+
+/* 10. choisir sa version */
+.cv__g { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 34px; }
+.cv__q { padding: clamp(18px, 3vw, 28px); border-radius: 24px; background: #fff; box-shadow: 0 6px 22px rgba(0, 0, 0, .05); }
+.cv__q h3 { font-size: clamp(18px, 2.2vw, 22px); font-weight: 800; }
+.cv__q > p { margin-top: 6px; font-size: 14px; color: var(--muted); }
+.cv__o { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.cv__o img { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 14px; background: var(--cream); }
+.cv__o figure { margin: 0; text-align: center; }
+.cv__o figcaption { margin-top: 8px; font-size: 14px; } .cv__o figcaption b { display: block; font: 800 16px var(--ft); }
+.cv__tbl { width: 100%; margin-top: 14px; border-collapse: collapse; font-size: 13px; }
+.cv__tbl th, .cv__tbl td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: center; }
+.cv__tbl th:first-child, .cv__tbl td:first-child { text-align: left; color: var(--muted); }
+.cv__tbl thead th { font: 800 12px var(--ft); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
+.cv__go { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+.cv__go a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--teal); color: var(--teal-d); font: 700 13px var(--ft); text-decoration: none; transition: background .2s, color .2s; }
+.cv__go a:hover { background: var(--teal); color: #fff; }
+
+/* 11. offre + formulaire COD */
+.ord__g { display: grid; grid-template-columns: 1fr minmax(0, 520px); gap: clamp(24px, 4vw, 52px); align-items: start; margin-top: 34px; }
+.ord__media { position: sticky; top: 80px; }
+.ord__media .pg__main { aspect-ratio: 1; }
+.ord__inc { margin-top: 12px; padding: 16px 18px; border-radius: 18px; background: #fff; }
+.ord__inc b { font: 800 14px var(--ft); }
+.ord__inc ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 14px; }
+.ord__inc li::before { content: '✓  '; color: var(--teal); font-weight: 700; }
+.cod { position: relative; padding: clamp(18px, 3vw, 28px); border-radius: 26px; background: #fff; box-shadow: var(--shadow); }
+.cod__hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cod__hd h3 { font-size: 20px; font-weight: 900; }
+.cod__live { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: var(--teal-l); color: var(--teal-d); font-size: 12px; font-weight: 600; }
+.cod__live::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--teal); }
+.cod__step { display: flex; align-items: center; gap: 10px; margin: 20px 0 10px; font: 800 13px var(--ft); letter-spacing: .04em; text-transform: uppercase; }
+.cod__step i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: #fff; font-style: normal; font-size: 12px; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.opt { position: relative; display: block; cursor: pointer; }
+.opt input { position: absolute; opacity: 0; }
+.opt__b { position: relative; display: grid; gap: 2px; height: 100%; padding: 13px 14px; border: 1.5px solid var(--line); border-radius: 16px; transition: border-color .2s, background .2s, box-shadow .2s; }
+.opt__b b { font: 800 15px var(--ft); } .opt__b small { color: var(--muted); font-size: 12px; line-height: 1.4; }
+.opt__b .pr { display: flex; align-items: baseline; gap: 6px; margin-top: 6px; } .opt__b .pr strong { font: 900 19px var(--ft); } .opt__b .pr s { color: var(--muted); font-size: 13px; }
+.opt__b::after { content: ''; position: absolute; top: 12px; right: 12px; width: 18px; height: 18px; border: 1.5px solid var(--line); border-radius: 50%; background: #fff; transition: all .2s; }
+.opt input:checked + .opt__b { border-color: var(--teal); background: var(--teal-l); box-shadow: 0 0 0 3px rgba(49, 139, 130, .15); }
+.opt input:checked + .opt__b::after { border: 5px solid var(--teal); }
+.opt input:focus-visible + .opt__b { outline: 2px solid var(--ink); outline-offset: 2px; }
+.opt__tag { position: absolute; top: -9px; left: 12px; padding: 2px 8px; border-radius: 999px; background: var(--sand); color: #fff; font: 700 10px var(--ft); letter-spacing: .06em; }
+.qty { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 10px 14px; border-radius: 14px; background: var(--cream); font-size: 14px; font-weight: 600; }
+.qty__c { display: flex; align-items: center; gap: 4px; padding: 3px; border-radius: 999px; background: #fff; }
+.qty__c button { width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--cream); cursor: pointer; font-size: 18px; font-weight: 700; }
+.qty__c output { min-width: 28px; text-align: center; font-weight: 800; }
+.fld { position: relative; margin-top: 12px; }
+.fld input, .fld select { width: 100%; height: 56px; padding: 22px 14px 6px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); font: 500 16px var(--fb); outline: 0; transition: border-color .2s, box-shadow .2s; -webkit-appearance: none; appearance: none; }
+.fld select { background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235d6b69' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 16px center; padding-right: 36px; }
+.fld label { position: absolute; left: 15px; top: 17px; font-size: 15px; color: var(--muted); pointer-events: none; transition: all .2s; }
+.fld input:focus, .fld select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(49, 139, 130, .15); }
+.fld input:focus + label, .fld input:not(:placeholder-shown) + label, .fld select + label { top: 7px; font-size: 11px; font-weight: 600; letter-spacing: .03em; color: var(--teal-d); }
+.fld--ph input { padding-left: 74px; } .fld--ph label { left: 74px; }
+.fld--ph::before { content: '+216'; position: absolute; left: 14px; top: 22px; padding-right: 10px; border-right: 1px solid var(--line); font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+.fld .err { display: none; margin-top: 5px; font-size: 12px; font-weight: 600; color: var(--red); }
+.fld.bad input, .fld.bad select { border-color: var(--red); }
+.fld.bad .err { display: block; }
+.fld.ok input { border-color: var(--teal); }
+.fld .okic { position: absolute; right: 14px; top: 18px; color: var(--teal); font-weight: 800; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.fld.ok .okic { opacity: 1; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.sum { margin-top: 18px; padding: 16px; border-radius: 16px; background: var(--cream); font-size: 14px; }
+.sum div { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; }
+.sum .free { color: var(--teal-d); font-weight: 600; }
+.sum .tot { margin-top: 6px; padding-top: 10px; border-top: 1px dashed #cfccc1; font: 900 18px var(--ft); }
+.sum .tot b { color: var(--teal-d); }
+.cod .btn { width: 100%; margin-top: 16px; min-height: 60px; font-size: 15px; }
+.cod .btn.load { pointer-events: none; opacity: .85; }
+.cod .btn.load::after { content: ''; width: 18px; height: 18px; border: 2.5px solid rgba(255, 255, 255, .4); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.cod__safe { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin-top: 12px; font-size: 12px; color: var(--muted); text-align: center; }
+.shake { animation: shake .45s; }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.done { display: none; text-align: center; }
+.cod.is-done form { display: none; } .cod.is-done .done { display: block; animation: pop .6s cubic-bezier(.2, .9, .3, 1.2); }
+@keyframes pop { from { opacity: 0; transform: scale(.94); } }
+.done__ic { display: grid; place-items: center; width: 84px; height: 84px; margin: 6px auto 14px; border-radius: 50%; background: var(--teal-l); }
+.done__ic svg { width: 44px; height: 44px; color: var(--teal); stroke-dasharray: 40; stroke-dashoffset: 40; animation: draw .7s .2s forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.done h3 { font-size: 24px; font-weight: 900; }
+.done p { margin-top: 8px; color: var(--muted); }
+.done .sum { text-align: left; }
+.done__ref { display: inline-block; margin-top: 12px; padding: 6px 12px; border-radius: 999px; background: var(--dark); color: #fff; font: 700 13px ui-monospace, monospace; letter-spacing: .06em; }
+.nojs { margin-top: 12px; padding: 12px; border-radius: 12px; background: #fdecea; color: var(--red); font-size: 13px; }
+.js .nojs { display: none; }
+
+/* 12. garantie */
+.gar { display: grid; grid-template-columns: auto 1fr; gap: 26px; align-items: center; padding: clamp(22px, 4vw, 36px); border-radius: 26px; background: #fff; box-shadow: var(--shadow); }
+.gar__badge { position: relative; display: grid; place-items: center; width: 130px; height: 130px; border-radius: 50%; background: var(--teal); color: #fff; text-align: center; font: 900 13px/1.15 var(--ft); letter-spacing: .04em; text-transform: uppercase; box-shadow: 0 0 0 8px var(--teal-l); }
+.gar__badge b { display: block; font-size: 40px; line-height: 1; }
+.gar h2 { font-size: clamp(22px, 3vw, 30px); font-weight: 900; }
+.gar p { margin-top: 8px; color: var(--muted); }
+
+/* 13. FAQ */
+.faq__g { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(26px, 5vw, 64px); }
+.faq__l { margin: 0; padding: 0; list-style: none; counter-reset: q; }
+.faq__l li { counter-increment: q; border-bottom: 1px solid var(--line); }
+.faq__l button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 20px 0; border: 0; background: none; text-align: left; font: 800 clamp(15px, 1.8vw, 17px) var(--ft); cursor: pointer; color: var(--ink); }
+.faq__l button::before { content: counter(q, decimal-leading-zero); font-size: 13px; color: var(--teal); }
+.faq__l button::after { content: '+'; margin-left: auto; display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--cream); font-size: 20px; transition: transform .3s, background .3s, color .3s; }
+.faq__l li.on button::after { transform: rotate(45deg); background: var(--teal); color: #fff; }
+.faq__a > div { overflow: hidden; }
+.faq__a p { padding: 0 0 20px 34px; color: var(--muted); }
+.js .faq__a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s cubic-bezier(.4, 0, .2, 1); }
+.js .faq__l li.on .faq__a { grid-template-rows: 1fr; }
+
+/* 14. CTA final */
+.fin { position: relative; overflow: hidden; padding: clamp(64px, 10vw, 120px) 0; color: #fff; text-align: center; isolation: isolate; background: var(--dark); }
+.fin > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.fin::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(15, 26, 24, .55), rgba(15, 26, 24, .88)); }
+.fin .h2 span { color: #8fdcd2; } .fin .lead { color: #dbe7e5; margin-inline: auto; }
+.fin .btn { margin-top: 26px; } .fin .micro { color: #c4d4d1; }
+
+/* 15. footer */
+.ft { padding: 34px 0 110px; background: #0a1210; color: #93a6a2; font-size: 14px; }
+.ft__g { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.ft img { height: 18px; width: auto; filter: invert(1); }
+.ft nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.ft a { color: #cfdcd9; text-decoration: none; } .ft a:hover { color: #fff; }
+
+/* sticky CTA mobile + top ring */
+.buy { position: fixed; z-index: 60; left: 50%; bottom: 12px; display: flex; align-items: center; gap: 12px; width: min(560px, calc(100% - 16px)); padding: 8px 8px 8px 16px; border-radius: 999px; background: rgba(15, 26, 24, .95); backdrop-filter: blur(10px); color: #fff; box-shadow: 0 14px 40px rgba(0, 0, 0, .3); transform: translate(-50%, 150%); transition: transform .5s cubic-bezier(.3, 1.2, .4, 1); }
+.buy.on { transform: translate(-50%, 0); }
+.buy__t { flex: 1; min-width: 0; line-height: 1.25; } .buy__t small { display: block; font-size: 11px; color: #9fb3af; } .buy__t b { font: 900 16px var(--ft); }
+.buy .btn { min-height: 48px; padding: 0 20px; font-size: 13px; box-shadow: none; }
+.ring { position: fixed; z-index: 59; right: 16px; bottom: 86px; width: 46px; height: 46px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #fff; color: var(--ink); cursor: pointer; box-shadow: 0 6px 18px rgba(0, 0, 0, .15); opacity: 0; scale: .6; pointer-events: none; transition: opacity .3s, scale .4s cubic-bezier(.3, 1.5, .5, 1); }
+.ring.on { opacity: 1; scale: 1; pointer-events: auto; }
+.ring svg.r { position: absolute; inset: -4px; width: 54px; height: 54px; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 3; } .ring circle:first-child { stroke: rgba(0, 0, 0, .08); } .ring circle + circle { stroke: var(--teal); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--p, 0) * 100); }
+
+/* ---------- responsive (conçu à 375–390 px, élargi ensuite) ---------- */
+@media (max-width: 960px) {
+  .bf__g { grid-template-columns: 1fr 1fr; }
+  .rea__g { grid-template-columns: 1fr 1fr; }
+  .rea__i:nth-child(3) { border-left: 0; } .rea__i:nth-child(n+3) { border-top: 1px solid rgba(255, 255, 255, .1); }
+}
+@media (max-width: 820px) {
+  .hero__g, .pb__g, .sol__g, .ba__g, .ob__g, .cv__g, .ord__g, .faq__g { grid-template-columns: 1fr; }
+  .hero__g .pg { order: -1; }
+  .hero__g .pg__main { aspect-ratio: 16 / 11; }
+  .hero .pg__th, .hero .pg__arr { display: none !important; }
+  .hero .pg__price { display: block; }
+  .hero .pg__tag { display: none; }
+  .hero h1 { font-size: clamp(28px, 8vw, 40px); }
+  .hero__sub { margin-top: 10px; }
+  .ord__media { position: static; }
+  .ord__media .pg__main { aspect-ratio: 16 / 11; }
+  .hd .btn { display: none; }
+  .ob__imgs { order: -1; }
+  .gar { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+}
+@media (max-width: 560px) {
+  .wrap { width: calc(100% - 32px); }
+  .hero .btn, .fin .btn { width: 100%; }
+  .pb__day { grid-template-columns: 1fr; }
+  .bf__g { grid-template-columns: 1fr; }
+  .bf { display: grid; grid-template-columns: 112px 1fr; }
+  .bf__img { aspect-ratio: auto; height: 100%; }
+  .bf__t { padding: 14px; } .bf h3 { font-size: 16px; } .bf p { font-size: 14px; }
+  .ba__cols { grid-template-columns: 1fr; }
+  .figs b { font-size: 24px; }
+  .rea__i { justify-content: flex-start; padding: 14px 8px; font-size: 13px; }
+  .opts { gap: 8px; } .opt__b { padding: 12px; } .opt__b .pr strong { font-size: 17px; }
+  .row2 { grid-template-columns: 1fr; }
+  .sp__score { width: 100%; }
+  .ring { right: 12px; bottom: 80px; }
+}
+@media (min-width: 821px) { .buy { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .js .reveal { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- 0. BARRE D'ANNONCE -->
+<div class="ann" role="note" aria-label="Offre">
+  <div class="ann__t">
+    <span>🎁 Testez-le 3 jours · Satisfait ou remboursé</span><span>🚚 Livraison gratuite partout en Tunisie (72h)</span><span>💳 Paiement à la livraison</span><span>🇹🇳 Fabriqué en Tunisie</span>
+    <span aria-hidden="true">🎁 Testez-le 3 jours · Satisfait ou remboursé</span><span aria-hidden="true">🚚 Livraison gratuite partout en Tunisie (72h)</span><span aria-hidden="true">💳 Paiement à la livraison</span><span aria-hidden="true">🇹🇳 Fabriqué en Tunisie</span>
+  </div>
+</div>
+
+<!-- 1. HEADER MINIMAL (pas de menu) -->
+<header class="hd">
+  <div class="wrap">
+    <span class="hd__logo"><img src="assets/img/logo.webp" alt="HomeDesk" width="400" height="61"></span>
+    <div class="hd__r">
+      <a class="btn" href="#commander" data-cta="header">Commander</a>
+      <a class="wa" id="waHead" href="#" target="_blank" rel="noopener" aria-label="Poser une question sur WhatsApp" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3z"/></svg></a>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- 2. HERO -->
+<section class="hero">
+  <div class="wrap hero__g">
+    <div>
+      <span class="eyebrow">— Pour ceux qui travaillent devant un écran —</span>
+      <h1>Travaillez assis <span>et debout.</span> Sans changer de bureau.</h1>
+      <p class="hero__sub">HomeDesk se pose sur votre bureau actuel et vous permet de passer d'assis à debout en 5 secondes.</p>
+      <ul class="checks">
+        <li>Écran à hauteur des yeux, assis comme debout</li>
+        <li>Changez de position quand l'énergie baisse</li>
+        <li>Monté sans outil, en quelques minutes</li>
+      </ul>
+      <div class="proof">
+        <span class="proof__av"><img src="assets/img/avis-soulayma-avatar.webp" alt="" width="88" height="88"><img src="assets/img/client-2.webp" alt="" width="480" height="853"><img src="assets/img/client-5.webp" alt="" width="480" height="853"></span>
+        <span><span class="proof__s" aria-hidden="true">★★★★★</span> 4,9/5 · +200 professionnels équipés</span>
+      </div>
+      <div class="hero__cta">
+        <a class="btn" href="#commander" data-cta="hero">Je commande mon HomeDesk <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <p class="hero__price"><span>À partir de</span> <b>169 DT</b> <span>· Paiement à la livraison · Livraison gratuite</span></p>
+      </div>
+    </div>
+    <div class="pg" id="heroGal" data-auto="3800">
+      <div class="pg__main" aria-label="Photos de HomeDesk en usage">
+        <img class="on" src="assets/img/hero-homme-pc.webp" alt="Homme travaillant debout sur son ordinateur posé sur HomeDesk" width="1100" height="1100" fetchpriority="high">
+        <img src="assets/img/femme-sourire.webp" alt="Femme souriante travaillant debout avec HomeDesk" width="900" height="900" loading="lazy">
+        <img src="assets/img/femme-assise.webp" alt="Homme travaillant debout au bureau avec HomeDesk" width="900" height="900" loading="lazy">
+        <img src="assets/img/setup-ecran-laptop.webp" alt="HomeDesk avec écran, ordinateur portable et clavier" width="1100" height="1100" loading="lazy">
+        <img src="assets/img/homme-debout.webp" alt="Femme debout à côté de son HomeDesk, une tasse à la main" width="900" height="900" loading="lazy">
+        <span class="pg__tag">Assis · Debout · en 5 secondes</span>
+        <span class="pg__price">À partir de <b>169 DT</b><br>💳 Paiement à la livraison</span>
+        <div class="pg__arr"><button type="button" data-d="-1" aria-label="Photo précédente">←</button><button type="button" data-d="1" aria-label="Photo suivante">→</button></div>
+      </div>
+      <div class="pg__th"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. BANDE DE RÉASSURANCE -->
+<section class="rea" aria-label="Nos engagements">
+  <div class="wrap rea__g">
+    <div class="rea__i"><i aria-hidden="true">🚚</i>Livraison gratuite partout en Tunisie (72h)</div>
+    <div class="rea__i"><i aria-hidden="true">💳</i>Paiement à la livraison</div>
+    <div class="rea__i"><i aria-hidden="true">↩️</i>3 jours pour essayer</div>
+    <div class="rea__i"><i aria-hidden="true">🇹🇳</i>Fabriqué en Tunisie</div>
+  </div>
+</section>
+
+<!-- 4. PROBLÈME -->
+<section class="sec sec--cream">
+  <div class="wrap pb__g">
+    <div class="reveal">
+      <span class="eyebrow">Votre journée type</span>
+      <h2 class="h2">8 heures devant l'écran. <span>Presque 0 minute debout.</span></h2>
+      <div class="pb__day">
+        <div><b>9h</b><span>Café, mails, et on s'installe pour la journée.</span></div>
+        <div><b>14h</b><span>Nuque raide, épaules qui tirent, énergie en baisse.</span></div>
+        <div><b>18h</b><span>Le dos fatigué, l'impression de ne pas avoir bougé.</span></div>
+      </div>
+      <p class="pb__bascule">Ce n'est pas un manque de volonté. C'est votre poste de travail qui ne vous laisse pas bouger.</p>
+    </div>
+    <figure class="pb__img reveal" style="margin:0"><img src="assets/img/post-journee.webp" alt="Une journée sans HomeDesk comparée à une journée avec HomeDesk" width="800" height="800" loading="lazy"></figure>
+  </div>
+</section>
+
+<!-- 5. SOLUTION + DÉMONSTRATION -->
+<section class="sec sec--dark">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow">La solution</span>
+      <h2 class="h2">Gardez votre bureau. <span>Ajoutez la position debout.</span></h2>
+      <p class="lead">HomeDesk n'est pas un meuble de plus : c'est le changement de setup qui vous laisse enfin bouger.</p>
+    </div>
+    <div class="sol__g">
+      <div class="reveal">
+        <ol class="steps">
+          <li><div><b>Posez-le sur votre bureau</b><span>Aucun montage compliqué, aucun outil.</span></div></li>
+          <li><div><b>Placez PC, clavier et souris</b><span>Écran jusqu'à 17 pouces, clavier sur son étagère.</span></div></li>
+          <li><div><b>Alternez assis ↔ debout</b><span>En 5 secondes, quand vous en avez envie.</span></div></li>
+        </ol>
+        <div class="figs">
+          <div><b data-count="5" data-suf=" s">5 s</b><span>pour changer de position</span></div>
+          <div><b data-count="0">0</b><span>outil nécessaire</span></div>
+          <div><b data-count="2">2</b><span>tailles disponibles</span></div>
+        </div>
+      </div>
+      <div class="vid reveal" id="vid">
+        <canvas width="32" height="18" aria-hidden="true"></canvas>
+        <div class="vid__box">
+          <video src="assets/video/homedesk-demo.mp4" poster="assets/img/video-poster.webp" muted loop playsinline preload="none" aria-label="Vidéo de démonstration HomeDesk"></video>
+          <div class="vid__ui">
+            <button type="button" data-a="play" aria-label="Lecture"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg></button>
+            <button type="button" data-a="mute" aria-label="Activer le son"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+          </div>
+        </div>
+        <p class="vid__cap">HomeDesk en situation — assis, debout, et retour.</p>
+      </div>
+    </div>
+    <div class="center" style="margin-top:36px"><a class="btn" href="#commander" data-cta="demo">Je passe debout</a><p class="micro">Paiement à la livraison · 3 jours pour essayer</p></div>
+  </div>
+</section>
+
+<!-- 6. BÉNÉFICES (caractéristique → avantage) -->
+<section class="sec">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow">Ce que ça change pour vous</span>
+      <h2 class="h2">Un poste de travail <span>qui bouge avec vous</span></h2>
+    </div>
+    <div class="bf__g">
+      <article class="bf reveal"><div class="bf__img"><img src="assets/img/post-ecran-hauteur.webp" alt="Écran à hauteur des yeux grâce à HomeDesk" width="800" height="993" loading="lazy"></div><div class="bf__t"><h3>L'écran à hauteur des yeux</h3><p>Assis comme debout, vous arrêtez de pencher la tête vers votre écran.</p><small>Plusieurs niveaux de hauteur</small></div></article>
+      <article class="bf reveal"><div class="bf__img"><img src="assets/img/post-toute-table.webp" alt="HomeDesk transforme n'importe quelle table en poste debout" width="800" height="1006" loading="lazy"></div><div class="bf__t"><h3>Pas besoin d'un nouveau bureau</h3><p>Il se pose sur la table que vous avez déjà.</p><small>Se pose sur un bureau existant</small></div></article>
+      <article class="bf reveal"><div class="bf__img"><img src="assets/img/post-suit-partout.webp" alt="HomeDesk transporté dans son sac" width="800" height="800" loading="lazy"></div><div class="bf__t"><h3>Votre poste debout vous suit</h3><p>Maison, bureau, coworking : il se démonte et part dans son sac.</p><small>Démontable + sac de transport</small></div></article>
+      <article class="bf reveal"><div class="bf__img"><img src="assets/img/detail-angle.webp" alt="Détail des étagères en bois blanc de HomeDesk" width="500" height="500" loading="lazy"></div><div class="bf__t"><h3>Solide et beau sur votre bureau</h3><p>Des lignes nettes et une structure stable, qui s'accordent à tous les intérieurs.</p><small>MDF stratifié blanc 18 mm, découpe CNC</small></div></article>
+      <article class="bf reveal"><div class="bf__img"><img src="assets/img/post-5sec.webp" alt="Passer d'assis à debout en 5 secondes" width="800" height="800" loading="lazy"></div><div class="bf__t"><h3>Rien à brancher, rien qui tombe en panne</h3><p>Vous changez de position à la main, en 5 secondes.</p><small>Pas de moteur</small></div></article>
+      <article class="bf reveal"><div class="bf__img"><img src="assets/img/detail-laptop.webp" alt="Ordinateur portable posé sur HomeDesk" width="500" height="500" loading="lazy"></div><div class="bf__t"><h3>Compatible avec votre portable</h3><p>La quasi-totalité des ordinateurs portables y trouvent leur place.</p><small>PC jusqu'à 17 pouces</small></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- 7. AVANT / APRÈS -->
+<section class="sec sec--cream">
+  <div class="wrap ba__g">
+    <div class="bab reveal" id="bab">
+      <img src="assets/img/apres-mobile.webp" alt="Après : travail alterné avec HomeDesk" width="800" height="800" loading="lazy">
+      <img class="bab__a" src="assets/img/avant-mobile.webp" alt="Avant : travail assis toute la journée" width="800" height="800" loading="lazy">
+      <span class="bab__l bab__l--a">AVANT</span><span class="bab__l bab__l--b">AVEC HOMEDESK</span>
+      <div class="bab__h" aria-hidden="true"></div>
+      <input type="range" min="0" max="100" value="50" aria-label="Comparer avant et après HomeDesk">
+    </div>
+    <div class="reveal">
+      <span class="eyebrow">Avant / après</span>
+      <h2 class="h2">Le même bureau. <span>Une autre journée.</span></h2>
+      <p class="lead">Glissez pour comparer. Rien ne change dans votre pièce, tout change dans votre façon de travailler.</p>
+      <div class="ba__cols">
+        <div class="ba__c ba__c--a"><h3>Avant</h3><ul><li>Assis 8 heures d'affilée</li><li>Un setup figé</li><li>Inconfort en fin de journée</li></ul></div>
+        <div class="ba__c ba__c--b"><h3>Avec HomeDesk</h3><ul><li>Vous alternez assis et debout</li><li>Écran à hauteur des yeux</li><li>Plus d'énergie l'après-midi</li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. PREUVES SOCIALES -->
+<section class="sec">
+  <div class="wrap">
+    <div class="sp__top reveal">
+      <div><span class="eyebrow">Ils ont changé de setup</span><h2 class="h2">+200 professionnels <span>déjà équipés</span></h2></div>
+      <div class="sp__score"><b>4,9</b><div><span class="proof__s" aria-hidden="true">★★★★★</span><span>Note moyenne / 5</span></div></div>
+    </div>
+    <div class="tm__track" id="tmTrack" tabindex="0" aria-label="Avis clients">
+      <!-- Avis réel (commentaire client publié) -->
+      <figure class="tm tm--real" data-temoignage="reel">
+        <span class="tm__badge">Avis client vérifié</span>
+        <div class="proof__s" aria-label="5 sur 5">★★★★★</div>
+        <blockquote>« Très satisfaite. »</blockquote>
+        <div class="tm__photo"><img src="assets/img/avis-soulayma.webp" alt="Le HomeDesk de Soulayma installé sur son bureau" width="571" height="826" loading="lazy"></div>
+        <figcaption><img src="assets/img/avis-soulayma-avatar.webp" alt="" width="88" height="88" loading="lazy"><div><b>Soulayma B.</b><small>Cliente HomeDesk</small></div></figcaption>
+      </figure>
+      <!-- ⚠ TÉMOIGNAGES FICTIFS (maquette) — à remplacer par de vrais avis avant toute diffusion en pub (règles §8). -->
+      <figure class="tm" data-temoignage="fictif">
+        <div class="proof__s" aria-label="5 sur 5">★★★★★</div>
+        <blockquote>« Je l'ai posé sur mon bureau habituel et je n'ai rien eu à changer. J'alterne maintenant plusieurs fois par jour. »</blockquote>
+        <figcaption><img src="assets/img/client-4.webp" alt="" width="480" height="853" loading="lazy"><div><b>Prénom N.</b><small>Télétravailleur · Ville</small></div></figcaption>
+      </figure>
+      <figure class="tm" data-temoignage="fictif">
+        <div class="proof__s" aria-label="5 sur 5">★★★★★</div>
+        <blockquote>« Ce qui m'a convaincu : il part dans son sac. Je l'emporte au coworking deux jours par semaine. »</blockquote>
+        <figcaption><img src="assets/img/client-8.webp" alt="" width="480" height="853" loading="lazy"><div><b>Prénom N.</b><small>Freelance · Ville</small></div></figcaption>
+      </figure>
+      <figure class="tm" data-temoignage="fictif">
+        <div class="proof__s" aria-label="5 sur 5">★★★★★</div>
+        <blockquote>« J'avais peur que ça bouge quand je tape. C'est stable, et monté en quelques minutes sans outil. »</blockquote>
+        <figcaption><img src="assets/img/client-9.webp" alt="" width="480" height="853" loading="lazy"><div><b>Prénom N.</b><small>Développeur · Ville</small></div></figcaption>
+      </figure>
+    </div>
+    <div class="tm__nav"><button type="button" data-d="-1" aria-label="Avis précédent">←</button><button type="button" data-d="1" aria-label="Avis suivant">→</button></div>
+  </div>
+  <div class="ugc" aria-label="Photos de clients">
+    <div class="ugc__row" id="ugc">
+      <img src="assets/img/client-1.webp" alt="Cliente avec son HomeDesk" width="480" height="853" loading="lazy"><img src="assets/img/client-2.webp" alt="Cliente travaillant debout" width="480" height="853" loading="lazy"><img src="assets/img/client-3.webp" alt="HomeDesk au bord de la piscine" width="480" height="853" loading="lazy"><img src="assets/img/client-4.webp" alt="Cliente au bureau avec HomeDesk" width="480" height="853" loading="lazy"><img src="assets/img/client-5.webp" alt="Cliente souriante devant HomeDesk" width="480" height="853" loading="lazy"><img src="assets/img/client-6.webp" alt="HomeDesk et un chat curieux" width="480" height="853" loading="lazy"><img src="assets/img/client-7.webp" alt="Cliente travaillant avec HomeDesk" width="480" height="853" loading="lazy"><img src="assets/img/client-8.webp" alt="Client debout avec HomeDesk" width="480" height="853" loading="lazy"><img src="assets/img/client-9.webp" alt="HomeDesk avec ordinateur portable" width="480" height="853" loading="lazy"><img src="assets/img/client-10.webp" alt="Cliente assise avec HomeDesk" width="480" height="853" loading="lazy">
+    </div>
+  </div>
+  <div class="center" style="margin-top:36px"><a class="btn" href="#commander" data-cta="avis">Je rejoins les +200 professionnels</a><p class="micro">Paiement à la livraison · 3 jours pour essayer</p></div>
+</section>
+
+<!-- 9. OBJECTION PRINCIPALE : « Est-ce solide ? » -->
+<section class="sec sec--cream">
+  <div class="wrap ob__g">
+    <div class="reveal">
+      <span class="eyebrow">La question qu'on nous pose le plus</span>
+      <h2 class="h2">« Est-ce que c'est <span>vraiment stable</span> ? »</h2>
+      <p class="lead">Oui. HomeDesk est découpé à la machine dans un panneau épais, et ses pièces s'emboîtent pour former une structure rigide.</p>
+      <div class="ob__facts">
+        <div><i aria-hidden="true">🪵</i><div><b>MDF stratifié blanc 18 mm</b><span>Un panneau épais, robuste et facile à entretenir.</span></div></div>
+        <div><i aria-hidden="true">⚙️</i><div><b>Découpe CNC</b><span>Des pièces précises qui s'assemblent sans jeu.</span></div></div>
+        <div><i aria-hidden="true">⌨️</i><div><b>Étagère clavier dédiée</b><span>Vous tapez sur une surface pensée pour ça.</span></div></div>
+      </div>
+    </div>
+    <div class="ob__imgs reveal">
+      <img src="assets/img/post-stable.webp" alt="HomeDesk : 100 % stable" width="800" height="1006" loading="lazy">
+      <img src="assets/img/detail-clavier.webp" alt="Détail de l'étagère clavier" width="500" height="500" loading="lazy">
+      <img src="assets/img/detail-angle.webp" alt="Détail de l'assemblage en bois" width="500" height="500" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<!-- 10. CHOISIR SA VERSION -->
+<section class="sec" id="versions">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow">Choisir sa version</span>
+      <h2 class="h2">Deux questions, <span>et c'est choisi</span></h2>
+    </div>
+    <div class="cv__g">
+      <div class="cv__q reveal">
+        <h3>1. Vous mesurez moins ou plus de 1,87 m ?</h3>
+        <p>La hauteur du support s'adapte à votre taille pour la position debout.</p>
+        <div class="cv__o">
+          <figure><img src="assets/img/taille-medium.webp" alt="HomeDesk Medium" width="700" height="700" loading="lazy"><figcaption><b>Medium</b>jusqu'à 1,87 m</figcaption></figure>
+          <figure><img src="assets/img/taille-large.webp" alt="HomeDesk Large" width="700" height="700" loading="lazy"><figcaption><b>Large</b>plus de 1,87 m</figcaption></figure>
+        </div>
+        <table class="cv__tbl">
+          <thead><tr><th><span class="sr">Caractéristique</span></th><th>Medium</th><th>Large</th></tr></thead>
+          <tbody>
+            <tr><td>Hauteur</td><td>55 cm</td><td>68 cm</td></tr>
+            <tr><td>Base (L × P)</td><td>36 × 22 cm</td><td>45 × 34 cm</td></tr>
+            <tr><td>Étagère haute</td><td>40 × 27 cm</td><td>40 × 27 cm</td></tr>
+            <tr><td>Étagère clavier</td><td>54 × 22 cm</td><td>54 × 27 cm</td></tr>
+            <tr><td>Étagère tél./tablette</td><td>—</td><td>✓</td></tr>
+            <tr><td>Poids</td><td>5 kg</td><td>7 kg</td></tr>
+          </tbody>
+        </table>
+        <div class="cv__go"><a href="#commander" data-pick-size="medium">Je choisis Medium</a><a href="#commander" data-pick-size="large">Je choisis Large</a></div>
+      </div>
+      <div class="cv__q reveal">
+        <h3>2. Vous le déplacerez ?</h3>
+        <p>Maison, bureau, coworking… ou il restera au même endroit ?</p>
+        <div class="cv__o">
+          <figure><img src="assets/img/sac-4.webp" alt="Sac de transport HomeDesk" width="600" height="600" loading="lazy"><figcaption><b>Avec sac</b>Support + sac de transport + porte-clés</figcaption></figure>
+          <figure><img src="assets/img/taille-medium.webp" alt="HomeDesk sans sac" width="700" height="700" loading="lazy"><figcaption><b>Essentiel</b>Support seul, −30 DT</figcaption></figure>
+        </div>
+        <table class="cv__tbl">
+          <thead><tr><th><span class="sr">Version</span></th><th>Avec sac</th><th>Essentiel</th></tr></thead>
+          <tbody>
+            <tr><td>Medium</td><td><b>199 DT</b> <s>219</s></td><td><b>169 DT</b></td></tr>
+            <tr><td>Large</td><td><b>209 DT</b> <s>229</s></td><td><b>179 DT</b></td></tr>
+            <tr><td>Sac de transport</td><td>✓ (valeur 85 DT)</td><td>—</td></tr>
+            <tr><td>Porte-clés HomeDesk</td><td>✓</td><td>—</td></tr>
+          </tbody>
+        </table>
+        <div class="cv__go"><a href="#commander" data-pick-bag="1">Je prends avec sac</a><a href="#commander" data-pick-bag="0">Je prends Essentiel</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11. OFFRE + FORMULAIRE COD -->
+<section class="sec sec--mint" id="commander">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow">Commande</span>
+      <h2 class="h2">Commandez maintenant, <span>payez à la réception</span></h2>
+      <p class="lead">Vous ne payez rien en ligne. Un conseiller vous appelle pour confirmer, puis vous êtes livré gratuitement sous 72h.</p>
+    </div>
+    <div class="ord__g">
+      <div class="ord__media">
+        <div class="pg" id="ordGal" data-auto="4200">
+          <div class="pg__main" aria-label="Photos de HomeDesk">
+            <img class="on" src="assets/img/gal-1.webp" alt="HomeDesk utilisé debout" width="500" height="500" loading="lazy">
+            <img src="assets/img/gal-2.webp" alt="HomeDesk en situation au bureau" width="500" height="500" loading="lazy">
+            <img src="assets/img/gal-3.webp" alt="Travail debout avec HomeDesk" width="500" height="500" loading="lazy">
+            <img src="assets/img/gal-4.webp" alt="Mains sur le clavier posé sur HomeDesk" width="500" height="500" loading="lazy">
+            <img src="assets/img/sac-1.webp" alt="Sac de transport HomeDesk" width="600" height="600" loading="lazy">
+            <span class="pg__tag" id="ordTag">Medium · avec sac</span>
+            <div class="pg__arr"><button type="button" data-d="-1" aria-label="Photo précédente">←</button><button type="button" data-d="1" aria-label="Photo suivante">→</button></div>
+          </div>
+          <div class="pg__th"></div>
+        </div>
+        <div class="ord__inc" id="ordInc"><b>Inclus dans votre colis</b><ul><li>Support HomeDesk</li><li>Sac de transport</li><li>Porte-clés HomeDesk</li></ul></div>
+      </div>
+
+      <div class="cod" id="cod">
+        <form id="codForm" action="#" method="post" novalidate>
+          <div class="cod__hd"><h3>Votre commande</h3><span class="cod__live">En stock</span></div>
+
+          <div class="cod__step"><i>1</i>Votre taille</div>
+          <div class="opts" role="radiogroup" aria-label="Taille">
+            <label class="opt"><input type="radio" name="size" value="medium" checked><span class="opt__b"><b>Medium</b><small>Jusqu'à 1,87 m</small></span></label>
+            <label class="opt"><input type="radio" name="size" value="large"><span class="opt__b"><b>Large</b><small>Plus de 1,87 m · étagère tél./tablette</small></span></label>
+          </div>
+
+          <div class="cod__step"><i>2</i>Votre version</div>
+          <div class="opts" role="radiogroup" aria-label="Version">
+            <label class="opt"><input type="radio" name="bag" value="1" checked><span class="opt__b"><span class="opt__tag">RECOMMANDÉ</span><b>Avec sac</b><small>Sac de transport + porte-clés offerts</small><span class="pr"><strong data-p="bag1">199 DT</strong><s data-w="bag1">219 DT</s></span></span></label>
+            <label class="opt"><input type="radio" name="bag" value="0"><span class="opt__b"><b>Essentiel</b><small>Le support seul, sans sac</small><span class="pr"><strong data-p="bag0">169 DT</strong></span></span></label>
+          </div>
+          <div class="qty"><span>Quantité</span><div class="qty__c"><button type="button" data-q="-1" aria-label="Diminuer la quantité">−</button><output id="qty" aria-live="polite">1</output><button type="button" data-q="1" aria-label="Augmenter la quantité">+</button></div></div>
+
+          <div class="cod__step"><i>3</i>Vos coordonnées</div>
+          <div class="fld"><input id="f-name" name="name" autocomplete="name" placeholder=" " required><label for="f-name">Nom complet *</label><span class="okic" aria-hidden="true">✓</span><div class="err" id="e-name">Indiquez votre nom et prénom.</div></div>
+          <div class="fld fld--ph"><input id="f-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder=" " maxlength="10" required aria-describedby="e-phone"><label for="f-phone">Téléphone *</label><span class="okic" aria-hidden="true">✓</span><div class="err" id="e-phone">Numéro à 8 chiffres (ex. 22 123 456).</div></div>
+          <div class="row2">
+            <div class="fld"><select id="f-gov" name="gov" required><option value="" selected disabled></option></select><label for="f-gov">Gouvernorat *</label><div class="err">Choisissez votre gouvernorat.</div></div>
+            <div class="fld"><input id="f-city" name="city" autocomplete="address-level2" placeholder=" " required><label for="f-city">Ville *</label><span class="okic" aria-hidden="true">✓</span><div class="err">Indiquez votre ville.</div></div>
+          </div>
+          <div class="fld"><input id="f-addr" name="address" autocomplete="street-address" placeholder=" " required><label for="f-addr">Adresse de livraison *</label><span class="okic" aria-hidden="true">✓</span><div class="err">Indiquez votre adresse.</div></div>
+          <div class="fld"><input id="f-mail" name="email" type="email" autocomplete="email" placeholder=" "><label for="f-mail">E-mail (optionnel)</label><span class="okic" aria-hidden="true">✓</span><div class="err">Adresse e-mail invalide.</div></div>
+          <div class="fld"><select id="f-prof" name="profil"><option>Télétravailleur salarié</option><option>Développeur IT</option><option>Designer</option><option>Freelance</option><option>Étudiant</option><option>Autre</option></select><label for="f-prof">Profil</label></div>
+
+          <div class="sum" id="sum" aria-live="polite"></div>
+          <button class="btn" type="submit" id="codBtn">Confirmer ma commande — 199 DT</button>
+          <div class="cod__safe"><span>💳 Vous ne payez rien maintenant</span><span>🚚 Livraison gratuite</span><span>↩️ 3 jours pour essayer</span></div>
+          <p class="nojs">Activez JavaScript pour finaliser votre commande, ou contactez-nous.</p>
+        </form>
+
+        <div class="done" role="status" aria-live="polite">
+          <div class="done__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+          <h3>Merci, commande enregistrée !</h3>
+          <p id="doneMsg">Un conseiller vous appelle pour confirmer la livraison.</p>
+          <span class="done__ref" id="doneRef">HD-000000</span>
+          <div class="sum" id="doneSum"></div>
+          <button class="btn" type="button" id="again" style="margin-top:16px;min-height:48px;background:var(--dark)">Nouvelle commande</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12. GARANTIE -->
+<section class="sec" style="padding-top:clamp(40px,6vw,64px)">
+  <div class="wrap">
+    <div class="gar reveal">
+      <div class="gar__badge"><span><b>3</b>jours<br>pour essayer</span></div>
+      <div>
+        <h2>Testez HomeDesk pendant 3 jours chez vous.</h2>
+        <p>Pas convaincu ? Vous êtes remboursé. Et comme vous payez à la livraison, vous ne payez rien avant d'avoir vu le produit.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13. FAQ -->
+<section class="sec sec--cream" id="faq">
+  <div class="wrap faq__g">
+    <div class="reveal">
+      <span class="eyebrow">Questions fréquentes</span>
+      <h2 class="h2">Tout savoir <span>avant de commander</span></h2>
+      <p class="lead">Une autre question ? Posez-la au conseiller qui vous appelle pour confirmer votre commande.</p>
+    </div>
+    <ul class="faq__l reveal" id="faqL">
+      <li class="on"><button type="button" aria-expanded="true" aria-controls="q1">Quelle taille choisir ?</button><div class="faq__a" id="q1"><div><p>Medium si vous mesurez jusqu'à 1,87 m, Large au-delà. La Large ajoute aussi une étagère pour téléphone ou tablette.</p></div></div></li>
+      <li><button type="button" aria-expanded="false" aria-controls="q2">Est-ce solide et stable ?</button><div class="faq__a" id="q2"><div><p>Oui : HomeDesk est en MDF stratifié de 18 mm, découpé à la machine (CNC). Les pièces s'emboîtent pour former une structure rigide.</p></div></div></li>
+      <li><button type="button" aria-expanded="false" aria-controls="q3">Est-ce compliqué à monter ?</button><div class="faq__a" id="q3"><div><p>Non. Il se monte sans outil, en quelques minutes.</p></div></div></li>
+      <li><button type="button" aria-expanded="false" aria-controls="q4">Comment je paie ?</button><div class="faq__a" id="q4"><div><p>À la livraison, en espèces. Aucun paiement en ligne, aucun acompte.</p></div></div></li>
+      <li><button type="button" aria-expanded="false" aria-controls="q5">Et si ça ne me convient pas ?</button><div class="faq__a" id="q5"><div><p>Vous avez 3 jours pour l'essayer. Satisfait ou remboursé.</p></div></div></li>
+      <li><button type="button" aria-expanded="false" aria-controls="q6">Pourquoi pas un bureau assis-debout complet ?</button><div class="faq__a" id="q6"><div><p>Avec HomeDesk, vous gardez votre bureau et vous ajoutez la position debout. C'est portable, et bien moins cher qu'un changement de bureau.</p></div></div></li>
+      <li><button type="button" aria-expanded="false" aria-controls="q7">Est-ce que ça va m'aider si j'ai mal au dos ?</button><div class="faq__a" id="q7"><div><p>HomeDesk favorise l'alternance entre position assise et debout et aide à réduire l'inconfort lié à la position assise prolongée. HomeDesk n'est pas un dispositif médical : en cas de douleur persistante, consultez un professionnel de santé.</p></div></div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 14. CTA FINAL -->
+<section class="fin">
+  <img src="assets/img/femme-assise.webp" alt="" width="900" height="900" loading="lazy">
+  <div class="wrap reveal">
+    <span class="eyebrow" style="color:#8fdcd2">Votre journée peut changer dès demain</span>
+    <h2 class="h2">Arrêtez de subir la position assise. <span>Alternez.</span></h2>
+    <p class="lead">À partir de 169 DT, livré gratuitement chez vous sous 72h.</p>
+    <a class="btn" href="#commander" data-cta="final">Je commande mon HomeDesk</a>
+    <p class="micro">Paiement à la livraison · 3 jours pour essayer</p>
+  </div>
+</section>
+</main>
+
+<!-- 15. FOOTER MINIMAL -->
+<footer class="ft">
+  <div class="wrap ft__g">
+    <img src="assets/img/logo.webp" alt="HomeDesk" width="400" height="61">
+    <nav aria-label="Informations">
+      <a href="#" data-todo="url-mentions-legales">Mentions légales</a>
+      <a href="#" data-todo="url-contact">Contact</a>
+      <a href="#" data-todo="url-devis-entreprise">Offre entreprise : demandez un devis</a>
+    </nav>
+    <span>© <span id="yr">2026</span> HomeDesk · Fabriqué en Tunisie</span>
+  </div>
+</footer>
+
+<!-- CTA COLLANT MOBILE (visible après le hero, masqué sur le formulaire) -->
+<div class="buy" id="buy" aria-hidden="true">
+  <div class="buy__t"><small>HomeDesk · à partir de</small><b>169 DT</b></div>
+  <a class="btn" href="#commander" tabindex="-1" data-cta="sticky">Commander</a>
+</div>
+<button class="ring" id="ring" type="button" aria-label="Revenir en haut"><svg class="r" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" pathLength="100"/><circle cx="20" cy="20" r="18" pathLength="100"/></svg><svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 12V2M2.5 6.5L7 2l4.5 4.5"/></svg></button>
+
+<script>
+/* =====================================================================
+   CONFIG — données officielles (regles-product-page.md §5)
+   ===================================================================== */
+var CONFIG = {
+  currency: 'DT',
+  prices: {                                   // [prix, prix barré] — barré uniquement sur la version avec sac
+    medium: { bag: [199, 219], essential: [169, null] },
+    large:  { bag: [209, 229], essential: [179, null] }
+  },
+  maxQty: 5,
+  defaultProfile: 'Télétravailleur salarié',  // profil pré-rempli selon la page (§4)
+  whatsapp: '',                               // ex. '21622123456' → affiche le bouton WhatsApp ; vide = masqué
+  orderEndpoint: null                         // MAQUETTE : null = aucun envoi réel
+};
+var GOVS = ['Ariana', 'Béja', 'Ben Arous', 'Bizerte', 'Gabès', 'Gafsa', 'Jendouba', 'Kairouan', 'Kasserine', 'Kébili', 'Le Kef', 'Mahdia', 'La Manouba', 'Médenine', 'Monastir', 'Nabeul', 'Sfax', 'Sidi Bouzid', 'Siliana', 'Sousse', 'Tataouine', 'Tozeur', 'Tunis', 'Zaghouan'];
+var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function money(n) { return n.toLocaleString('fr-FR') + ' ' + CONFIG.currency; }
+function track(ev, data) { try { if (window.fbq) window.fbq('track', ev, data || {}); } catch (e) {} }
+$('#yr').textContent = new Date().getFullYear();
+track('ViewContent', { content_name: 'HomeDesk', currency: 'TND', value: 169 });
+if (CONFIG.whatsapp) { var wa = $('#waHead'); wa.hidden = false; wa.href = 'https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent('Bonjour, j\'ai une question sur HomeDesk.'); }
+
+/* ---------- galleries (auto, vignettes, swipe, pause au survol) ---------- */
+function gallery(root) {
+  var main = $('.pg__main', root), th = $('.pg__th', root), imgs = $$('img', main), cur = 0, timer, auto = +root.dataset.auto || 0;
+  imgs.forEach(function (im, i) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Voir la photo ' + (i + 1)); b.innerHTML = '<img src="' + im.getAttribute('src') + '" alt="" loading="lazy">'; b.onclick = function () { go(i); restart(); }; th.appendChild(b); });
+  function go(i) { cur = (i + imgs.length) % imgs.length; imgs.forEach(function (im, k) { im.classList.toggle('on', k === cur); if (k === cur) im.loading = 'eager'; }); $$('button', th).forEach(function (b, k) { b.classList.toggle('on', k === cur); }); }
+  function restart() { clearInterval(timer); if (auto && !reduced) timer = setInterval(function () { go(cur + 1); }, auto); }
+  $$('.pg__arr button', root).forEach(function (b) { b.onclick = function () { go(cur + +b.dataset.d); restart(); }; });
+  main.addEventListener('pointerenter', function () { clearInterval(timer); }); main.addEventListener('pointerleave', restart);
+  var sx = null; main.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+  main.addEventListener('touchend', function (e) { if (sx == null) return; var d = e.changedTouches[0].clientX - sx; if (Math.abs(d) > 40) { go(cur + (d < 0 ? 1 : -1)); restart(); } sx = null; });
+  go(0); restart();
+}
+gallery($('#heroGal')); gallery($('#ordGal'));
+
+/* ---------- apparition au scroll ---------- */
+var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .12, rootMargin: '0px 0px -40px 0px' });
+$$('.reveal').forEach(function (el, i) { el.style.transitionDelay = (i % 3) * 80 + 'ms'; io.observe(el); });
+
+/* ---------- compteurs ---------- */
+var cio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return; cio.unobserve(e.target); var el = e.target, to = +el.dataset.count, suf = el.dataset.suf || '', t0 = performance.now(), ms = reduced || !to ? 0 : 1200; (function s(n) { var k = ms ? Math.min(1, (n - t0) / ms) : 1; el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))) + suf; if (k < 1) requestAnimationFrame(s); })(t0); }); }, { threshold: .6 });
+$$('[data-count]').forEach(function (el) { cio.observe(el); });
+
+/* ---------- vidéo démo (lecture auto à l'écran, lueur ambiante) ---------- */
+(function () {
+  var box = $('#vid'), v = $('video', box), cv = $('canvas', box), c = cv.getContext('2d'), vis = false, last = 0, bP = $('[data-a=play]', box), bM = $('[data-a=mute]', box), MU = bM.innerHTML;
+  var P = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg>', PA = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg>', VO = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  function ui() { bP.innerHTML = v.paused ? P : PA; bP.setAttribute('aria-label', v.paused ? 'Lecture' : 'Pause'); bM.innerHTML = v.muted ? MU : VO; bM.setAttribute('aria-label', v.muted ? 'Activer le son' : 'Couper le son'); }
+  bP.onclick = function () { if (v.paused) v.play(); else v.pause(); };
+  bM.onclick = function () { v.muted = !v.muted; if (!v.muted && v.paused) v.play(); ui(); };
+  v.addEventListener('play', ui); v.addEventListener('pause', ui);
+  new IntersectionObserver(function (e) { vis = e[0].isIntersecting; if (vis && !reduced) { v.preload = 'auto'; v.play().catch(function () {}); } else v.pause(); }, { threshold: .4 }).observe(box);
+  (function loop(t) { if (vis && t - last > 100 && v.readyState >= 2) { last = t; try { c.drawImage(v, 0, 0, 32, 18); } catch (e) {} } requestAnimationFrame(loop); })(0);
+  ui();
+})();
+
+/* ---------- avant / après ---------- */
+(function () {
+  var b = $('#bab'), r = $('input', b);
+  function set(v) { b.style.setProperty('--x', v + '%'); }
+  r.addEventListener('input', function () { set(r.value); });
+  var shown = false;
+  new IntersectionObserver(function (e) { if (e[0].isIntersecting && !shown && !reduced) { shown = true; var t0 = performance.now(); (function s(n) { var k = Math.min(1, (n - t0) / 1600), v = 50 + Math.sin(k * Math.PI * 2) * 20 * (1 - k); set(v); r.value = v; if (k < 1) requestAnimationFrame(s); })(t0); } }, { threshold: .5 }).observe(b);
+})();
+
+/* ---------- avis : flèches + photos clients en boucle ---------- */
+$$('.tm__nav button').forEach(function (b) { b.onclick = function () { var t = $('#tmTrack'), card = $('.tm', t); t.scrollBy({ left: (+b.dataset.d) * (card.offsetWidth + 14), behavior: reduced ? 'auto' : 'smooth' }); }; });
+(function () { var row = $('#ugc'); $$('img', row).forEach(function (im) { var c = im.cloneNode(); c.alt = ''; c.setAttribute('aria-hidden', 'true'); row.appendChild(c); }); })();
+
+/* ---------- FAQ ---------- */
+$$('#faqL li').forEach(function (li, i, all) { var b = $('button', li); b.addEventListener('click', function () { var on = !li.classList.contains('on'); all.forEach(function (x) { x.classList.remove('on'); $('button', x).setAttribute('aria-expanded', 'false'); }); if (on) { li.classList.add('on'); b.setAttribute('aria-expanded', 'true'); } }); });
+
+/* ---------- CTA collant (après le hero, masqué sur le formulaire) + anneau haut de page ---------- */
+(function () {
+  var buy = $('#buy'), ring = $('#ring'), heroOut = false, ordIn = false, raf = 0;
+  new IntersectionObserver(function (e) { heroOut = !e[0].isIntersecting; upd(); }).observe($('.hero'));
+  new IntersectionObserver(function (e) { ordIn = e[0].isIntersecting; upd(); }, { threshold: 0 }).observe($('#commander'));
+  function upd() { var on = heroOut && !ordIn; buy.classList.toggle('on', on); buy.setAttribute('aria-hidden', String(!on)); $('a', buy).tabIndex = on ? 0 : -1; }
+  addEventListener('scroll', function () { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; var m = document.documentElement.scrollHeight - innerHeight, p = m > 0 ? scrollY / m : 0; ring.style.setProperty('--p', p.toFixed(3)); ring.classList.toggle('on', p > .15); }); }, { passive: true });
+  ring.onclick = function () { scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); };
+})();
+
+/* =====================================================================
+   FORMULAIRE COD (maquette — aucun envoi tant que CONFIG.orderEndpoint est null)
+   ===================================================================== */
+(function () {
+  var form = $('#codForm'), cod = $('#cod'), qtyEl = $('#qty'), qty = 1, started = false;
+  var gov = $('#f-gov'); GOVS.forEach(function (g) { var o = document.createElement('option'); o.value = o.textContent = g; gov.appendChild(o); });
+  form.elements.profil.value = CONFIG.defaultProfile;
+  function val(n) { return $('input[name=' + n + ']:checked', form).value; }
+  function calc() {
+    var size = val('size'), bag = val('bag') === '1', p = CONFIG.prices[size][bag ? 'bag' : 'essential'];
+    return { size: size, bag: bag, unit: p[0], was: p[1], total: p[0] * qty, label: 'HomeDesk ' + (size === 'large' ? 'Large' : 'Medium') + (bag ? ' avec sac' : ' Essentiel') };
+  }
+  function summary(c) {
+    return '<div><span>' + c.label + ' × ' + qty + '</span><span>' + money(c.total) + '</span></div>' +
+      (c.was ? '<div class="free"><span>Économie</span><span>−' + money((c.was - c.unit) * qty) + '</span></div>' : '') +
+      '<div class="free"><span>Livraison (72h)</span><span>Gratuite</span></div>' +
+      '<div class="tot"><span>À payer à la livraison</span><b>' + money(c.total) + '</b></div>';
+  }
+  function render() {
+    var c = calc(), pr = CONFIG.prices[c.size];
+    $('[data-p=bag1]').textContent = money(pr.bag[0]); $('[data-w=bag1]').textContent = money(pr.bag[1]); $('[data-p=bag0]').textContent = money(pr.essential[0]);
+    $('#sum').innerHTML = summary(c);
+    $('#codBtn').textContent = 'Confirmer ma commande — ' + money(c.total);
+    $('#ordTag').textContent = (c.size === 'large' ? 'Large' : 'Medium') + (c.bag ? ' · avec sac' : ' · Essentiel');
+    $('#ordInc ul').innerHTML = '<li>Support HomeDesk ' + (c.size === 'large' ? 'Large' : 'Medium') + '</li>' + (c.bag ? '<li>Sac de transport</li><li>Porte-clés HomeDesk</li>' : '');
+  }
+  $$('input[name=size], input[name=bag]', form).forEach(function (r) { r.addEventListener('change', render); });
+  $$('[data-q]', form).forEach(function (b) { b.onclick = function () { qty = Math.max(1, Math.min(CONFIG.maxQty, qty + +b.dataset.q)); qtyEl.textContent = qty; render(); }; });
+  /* liens de la section « Choisir sa version » → pré-sélection */
+  $$('[data-pick-size]').forEach(function (a) { a.addEventListener('click', function () { $('input[name=size][value=' + a.dataset.pickSize + ']', form).checked = true; render(); }); });
+  $$('[data-pick-bag]').forEach(function (a) { a.addEventListener('click', function () { $('input[name=bag][value="' + a.dataset.pickBag + '"]', form).checked = true; render(); }); });
+  /* InitiateCheckout au premier focus d'un champ */
+  form.addEventListener('focusin', function (e) { if (!started && e.target.matches('input:not([type=radio]), select')) { started = true; var c = calc(); track('InitiateCheckout', { currency: 'TND', value: c.total, num_items: qty }); } });
+
+  /* validation */
+  var phone = $('#f-phone');
+  phone.addEventListener('input', function () { var d = phone.value.replace(/\D/g, '').slice(0, 8); phone.value = d.replace(/^(\d{2})(\d{0,3})(\d{0,3}).*/, function (_, a, b, c) { return [a, b, c].filter(Boolean).join(' '); }); });
+  var rules = {
+    name: function (v) { return v.trim().length >= 3 && /\s/.test(v.trim()); },
+    phone: function (v) { return /^[2-9]\d{7}$/.test(v.replace(/\D/g, '')); },
+    gov: function (v) { return !!v; }, city: function (v) { return v.trim().length >= 2; },
+    address: function (v) { return v.trim().length >= 4; },
+    email: function (v) { return !v.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); }
+  };
+  function check(el, show) { var ok = rules[el.name](el.value), f = el.closest('.fld'); f.classList.toggle('ok', ok && !!el.value && el.tagName !== 'SELECT'); if (show || f.classList.contains('bad')) f.classList.toggle('bad', !ok); el.setAttribute('aria-invalid', String(!ok)); return ok; }
+  Object.keys(rules).forEach(function (n) { var el = form.elements[n]; el.addEventListener('blur', function () { if (el.value) check(el, true); }); el.addEventListener('input', function () { check(el, false); }); el.addEventListener('change', function () { check(el, false); }); });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var bad = Object.keys(rules).filter(function (n) { return !check(form.elements[n], true); });
+    if (bad.length) { var first = form.elements[bad[0]]; first.focus({ preventScroll: true }); first.closest('.fld').scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' }); cod.classList.remove('shake'); void cod.offsetWidth; cod.classList.add('shake'); return; }
+    var c = calc(), btn = $('#codBtn'), order = {
+      size: c.size, version: c.bag ? 'avec-sac' : 'essentiel', qty: qty, unitPrice: c.unit, total: c.total,
+      name: form.elements.name.value.trim(), phone: '+216' + form.elements.phone.value.replace(/\D/g, ''), gov: form.elements.gov.value,
+      city: form.elements.city.value.trim(), address: form.elements.address.value.trim(), email: form.elements.email.value.trim(), profil: form.elements.profil.value,
+      source: 'lp-homedesk', utm: location.search
+    };
+    btn.classList.add('load'); btn.textContent = 'Envoi en cours';
+    var send = CONFIG.orderEndpoint
+      ? fetch(CONFIG.orderEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(order) }).then(function (r) { if (!r.ok) throw 0; return r.json().catch(function () { return {}; }); })
+      : new Promise(function (ok) { setTimeout(function () { ok({}); }, 900); }); /* MAQUETTE */
+    send.then(function (res) {
+      track('Lead', { currency: 'TND', value: c.total, content_name: c.label });
+      $('#doneRef').textContent = 'N° ' + (res.order_id || ('HD-' + String(Date.now()).slice(-6)));
+      $('#doneMsg').textContent = 'Merci ' + order.name.split(' ')[0] + ' ! Un conseiller vous appelle au ' + order.phone.replace('+216', '+216 ') + ' pour confirmer la livraison à ' + order.city + '.';
+      $('#doneSum').innerHTML = summary(c); cod.classList.add('is-done'); cod.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+    }).catch(function () { alert('Une erreur est survenue. Merci de réessayer.'); }).then(function () { btn.classList.remove('load'); render(); });
+  });
+  $('#again').onclick = function () { form.reset(); form.elements.profil.value = CONFIG.defaultProfile; qty = 1; qtyEl.textContent = 1; $$('.fld', form).forEach(function (f) { f.classList.remove('ok', 'bad'); }); cod.classList.remove('is-done'); render(); };
+  render();
+})();
+</script>
+</body>
+</html>
