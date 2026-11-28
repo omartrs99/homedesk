@@ -693,7 +693,9 @@ select.opc-input {
 
     .opc-form-title { font-size: 1.1rem; }
     .opc-customer-info h4 { font-size: 0.75rem; }
-    .opc-submit-btn { padding: 13px 13px; font-size: 0.95rem; }
+    .opc-submit-btn { padding: 13px 8px;
+        font-size: 0.95rem;
+        letter-spacing: 0.02em; }
 }
 
 /* ── Loading overlay ─────────────────────────────────────────── */
